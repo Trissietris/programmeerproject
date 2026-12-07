@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Je tips - Mixhulp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <a class="back" href="{{ url_for('index') }}">← Nieuwe track</a>
+    <h1 class="h1-small">Je tips</h1>
+    <p class="meta">{{ filename }} · {{ duration }} · piek {{ peak_db }} dB · gemiddeld {{ rms_db }} dB</p>
+
+    <div class="wavebox"><canvas id="wave" aria-hidden="true"></canvas></div>
+
+    <ul class="tips">
+      {% for t in tips %}
+      <li>
+        <span class="dot{% if t.warn %} warn{% endif %}"></span>
+        <div><h3>{{ t.title }}</h3><p>{{ t.text }}</p></div>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <section class="how">
+      <h2>Frequentiebalans</h2>
+      <p class="meta">Hoe de energie van je mix over laag, midden en hoog is verdeeld.</p>
+      <div class="bars">
+        {% for label, key in [('Laag (20-250 Hz)', 'low'), ('Midden (250 Hz-4 kHz)', 'mid'), ('Hoog (4-20 kHz)', 'high')] %}
+        <div class="bar-row">
+          <span>{{ label }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ balance[key] }}%"></div></div>
+          <span class="bar-val">{{ balance[key] }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+  <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
+</div>
+
+<script src="{{ url_for('static', filename='wave.js') }}"></script>
+<script>
+  var peaks = {{ peaks|tojson }};
+  var canvas = document.getElementById('wave');
+  function render() { drawWave(canvas, peaks, cssColor('--accent')); }
+  window.addEventListener('resize', render);
+  render();
+</script>
+</body>
+</html>

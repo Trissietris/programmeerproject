@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mixhulp – tips voor je mix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <h1>Upload je track, krijg tips voor je mix.</h1>
+    <p class="lead">Handig als je net begint met mixen. Je hoort wat er goed gaat en wat je nog kunt verbeteren, in gewone taal.</p>
+
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+    <form id="form" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
+      <label class="drop" id="drop">
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <input type="file" name="audio" id="file" accept="audio/*" aria-label="Kies een audiobestand" required>
+        <div class="drop-label">
+          <div><strong id="name">Sleep een audiobestand hierheen</strong><br><span>WAV, MP3, FLAC of OGG · max. 50 MB</span></div>
+          <span class="btn">Kies bestand</span>
+        </div>
+      </label>
+    </form>
+    <p class="loading" id="loading" hidden>Bezig met analyseren, dit duurt een paar seconden…</p>
+
+    <section class="how">
+      <h2>Zo werkt het</h2>
+      <ol class="steps">
+        <li><b>Upload</b><span>Kies een bounce van je track.</span></li>
+        <li><b>Analyse</b><span>We kijken naar volume, headroom en stereo.</span></li>
+        <li><b>Tips</b><span>Je krijgt concrete stappen om je mix te verbeteren.</span></li>
+      </ol>
+    </section>
+  </main>
+  <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
+</div>
+
+<script src="{{ url_for('static', filename='wave.js') }}"></script>
+<script>
+  var canvas = document.getElementById('wave');
+  var drop = document.getElementById('drop');
+  var input = document.getElementById('file');
+
+  function render() { drawWave(canvas, idlePeaks(200), cssColor('--wave')); }
+  window.addEventListener('resize', render);
+  render();
+
+  function send() {
+    if (!input.files.length) return;
+    document.getElementById('name').textContent = input.files[0].name;
+    document.getElementById('loading').hidden = false;
+    document.getElementById('form').submit();
+  }
+
+  input.addEventListener('change', send);
+  ['dragenter', 'dragover'].forEach(function (e) {
+    drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (e) {
+    drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (ev) {
+    input.files = ev.dataTransfer.files;
+    send();
+  });
+</script>
+</body>
+</html>

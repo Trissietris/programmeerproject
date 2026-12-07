@@ -1,0 +1,8 @@
+Flask
+librosa
+numpy
+os
+tempfile
+shutil
+subprocess
+ffmpeg
