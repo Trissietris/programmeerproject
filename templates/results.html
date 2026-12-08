@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Je tips - Mixhulp</title>
+<title>Je tips – Mixhulp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
   <main>
     <a class="back" href="{{ url_for('index') }}">← Nieuwe track</a>
     <h1 class="h1-small">Je tips</h1>
-    <p class="meta">{{ filename }} · {{ duration }} · piek {{ peak_db }} dB · gemiddeld {{ rms_db }} dB</p>
+    <p class="meta">{{ filename }} · {{ duration }} · {{ lufs }} LUFS · true peak {{ true_peak }} dB · PLR {{ plr }} dB</p>
 
     <div class="wavebox"><canvas id="wave" aria-hidden="true"></canvas></div>
 
@@ -31,7 +31,7 @@
       <h2>Frequentiebalans</h2>
       <p class="meta">Hoe de energie van je mix over laag, midden en hoog is verdeeld.</p>
       <div class="bars">
-        {% for label, key in [('Laag (20-250 Hz)', 'low'), ('Midden (250 Hz-4 kHz)', 'mid'), ('Hoog (4-20 kHz)', 'high')] %}
+        {% for label, key in [('Laag (20–250 Hz)', 'low'), ('Midden (250 Hz–4 kHz)', 'mid'), ('Hoog (4–20 kHz)', 'high')] %}
         <div class="bar-row">
           <span>{{ label }}</span>
           <div class="bar-track"><div class="bar-fill" style="width: {{ balance[key] }}%"></div></div>
