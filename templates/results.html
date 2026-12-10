@@ -29,13 +29,13 @@
 
     <section class="how">
       <h2>Frequentiebalans</h2>
-      <p class="meta">Hoe de energie van je mix over laag, midden en hoog is verdeeld.</p>
+      <p class="meta">Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track (beide kanalen).</p>
       <div class="bars">
-        {% for label, key in [('Laag (20–250 Hz)', 'low'), ('Midden (250 Hz–4 kHz)', 'mid'), ('Hoog (4–20 kHz)', 'high')] %}
+        {% for b in balance %}
         <div class="bar-row">
-          <span>{{ label }}</span>
-          <div class="bar-track"><div class="bar-fill" style="width: {{ balance[key] }}%"></div></div>
-          <span class="bar-val">{{ balance[key] }}%</span>
+          <span>{{ b.label }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ b.width }}%"></div></div>
+          <span class="bar-val">{{ b.db }} dB</span>
         </div>
         {% endfor %}
       </div>

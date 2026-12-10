@@ -17,8 +17,19 @@ def make_tips(r):
         tips.append({"warn": False, "title": "Goede headroom",
                      "text": f"Je true peak is {r['true_peak_db']:.1f} dB, dus je hebt ruimte over."})
 
+    # Bas in mono (onder 120 Hz)
+    lc = r.get("low_correlation")
+    if lc is not None and lc < 0.8:
+        tips.append({"warn": True, "title": "Je bas is niet mono",
+                     "text": f"Links en rechts verschillen onder 120 Hz (correlatie {lc:.2f}). Op clubsystemen "
+                             "en in mono kan je bas dunner worden of wegvallen. Zet bas en kick naar het midden, "
+                             "bijvoorbeeld met een stereo-width-plugin op de bas."})
+    elif lc is not None and lc >= 0.9:
+        tips.append({"warn": False, "title": "Bas is mono",
+                     "text": "Je laag staat stevig in het midden. Dat werkt goed op grote systemen."})
+
     # Dynamiek van de luide delen
-    if r["plr"] < 6:
+    if r["plr_drop"] < 6:
         tips.append({"warn": True, "title": "Je mix is erg samengedrukt",
                      "text": f"In de luide delen zit maar {r['plr']:.1f} dB tussen piek en gemiddeld volume. "
                              "Probeer minder compressie of limiting, zodat je kick weer klap krijgt."})
