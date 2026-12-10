@@ -1,38 +1,14 @@
-"""Flask-routes. De logica zit in audio_loader, analysis en tips."""
+"""Flask-routes. De logica zit in audio_loader, audio_analysis en audio_feedback."""
 import os
 
 from flask import Flask, render_template, request
 
 from audio_analysis import analyse
-from audio_loader import ALLOWED, NEEDS_CONVERT, find_ffmpeg, prepared_audio
-from audio_feedback import make_tips
+from audio_feedback import balance_rows, fmt_time, make_tips
+from audio_loader import check_extension, prepared_audio
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # max 50 MB
-
-
-def fmt_time(seconds):
-    m, s = divmod(int(round(seconds)), 60)
-    return f"{m}:{s:02d}"
-
-
-BAND_LABELS = [
-    ("sub", "Sub (20-60 Hz)"),
-    ("bass", "Bas (60-120 Hz)"),
-    ("low_mid", "Laag-mid (120-500 Hz)"),
-    ("mid", "Midden (500 Hz-2 kHz)"),
-    ("presence", "Presence (2-6 kHz)"),
-    ("high", "Hoog (6-20 kHz)"),
-]
-
-
-def balance_rows(balance):
-    """dB ten opzichte van het totaal; 0 dB = vol balkje, -40 dB = bijna leeg."""
-    return [
-        {"label": label, "db": round(balance[k], 1),
-         "width": max(2, min(100, round((balance[k] + 40) / 40 * 100)))}
-        for k, label in BAND_LABELS
-    ]
 
 
 def upload_error(message, status):
@@ -56,14 +32,9 @@ def analyze():
         return upload_error("Geen bestand ontvangen", 400)
 
     ext = os.path.splitext(f.filename)[1].lower()
-    if ext not in ALLOWED:
-        return upload_error("Bestandstype niet ondersteund", 400)
-
-    if ext in NEEDS_CONVERT and not find_ffmpeg():
-        return upload_error(
-            "M4A heeft ffmpeg nodig. Voer 'pip install imageio-ffmpeg' uit of upload een WAV, FLAC of MP3.",
-            400,
-        )
+    error = check_extension(ext)
+    if error:
+        return upload_error(error, 400)
 
     try:
         with prepared_audio(f, ext) as path:

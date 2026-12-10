@@ -1,4 +1,28 @@
-"""De mixtips: hier voeg je nieuwe regels toe."""
+"""Resultaten leesbaar maken: opmaak en mixtips (nieuwe regels voeg je toe in make_tips)."""
+
+
+def fmt_time(seconds):
+    m, s = divmod(int(round(seconds)), 60)
+    return f"{m}:{s:02d}"
+
+
+BAND_LABELS = [
+    ("sub", "Sub (20-60 Hz)"),
+    ("bass", "Bas (60-120 Hz)"),
+    ("low_mid", "Laag-mid (120-500 Hz)"),
+    ("mid", "Midden (500 Hz-2 kHz)"),
+    ("presence", "Presence (2-6 kHz)"),
+    ("high", "Hoog (6-20 kHz)"),
+]
+
+
+def balance_rows(balance):
+    """dB ten opzichte van het totaal; 0 dB = vol balkje, -40 dB = bijna leeg."""
+    return [
+        {"label": label, "db": round(balance[k], 1),
+         "width": max(2, min(100, round((balance[k] + 40) / 40 * 100)))}
+        for k, label in BAND_LABELS
+    ]
 
 
 def make_tips(r):
@@ -31,7 +55,7 @@ def make_tips(r):
     # Dynamiek van de luide delen
     if r["plr_drop"] < 6:
         tips.append({"warn": True, "title": "Je mix is erg samengedrukt",
-                     "text": f"In de luide delen zit maar {r['plr']:.1f} dB tussen piek en gemiddeld volume. "
+                     "text": f"In de luide delen zit maar {r['plr_drop']:.1f} dB tussen piek en gemiddeld volume. "
                              "Probeer minder compressie of limiting, zodat je kick weer klap krijgt."})
 
     # Loudness (informatief, de meeste beginners hebben nog niet gemasterd)

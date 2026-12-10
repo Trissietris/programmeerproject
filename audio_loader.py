@@ -1,4 +1,4 @@
-"""Uploads opslaan en zo nodig omzetten naar WAV."""
+"""Uploads controleren, opslaan en zo nodig omzetten naar WAV."""
 import os
 import shutil
 import subprocess
@@ -19,6 +19,15 @@ def find_ffmpeg():
         return imageio_ffmpeg.get_ffmpeg_exe()
     except ImportError:
         return None
+
+
+def check_extension(ext):
+    """Geeft een foutmelding als dit bestandstype niet kan, anders None."""
+    if ext not in ALLOWED:
+        return "Bestandstype niet ondersteund"
+    if ext in NEEDS_CONVERT and not find_ffmpeg():
+        return "M4A heeft ffmpeg nodig. Voer 'pip install imageio-ffmpeg' uit of upload een WAV, FLAC of MP3."
+    return None
 
 
 def convert_to_wav(src):
