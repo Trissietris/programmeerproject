@@ -18,6 +18,20 @@
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
     <form id="form" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
+      <div class="choices">
+        <label>Wat upload je?
+          <select name="kind">
+            <option value="mix">Mix (nog niet gemasterd)</option>
+            <option value="master">Master</option>
+          </select>
+        </label>
+        <label>Genre
+          <select name="genre">
+            <option value="house">House</option>
+            <option value="ukg">UKG</option>
+          </select>
+        </label>
+      </div>
       <label class="drop" id="drop">
         <canvas id="wave" aria-hidden="true"></canvas>
         <input type="file" name="audio" id="file" accept="audio/*" aria-label="Kies een audiobestand" required>

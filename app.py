@@ -4,7 +4,7 @@ import os
 from flask import Flask, render_template, request
 
 from audio_analysis import analyse
-from audio_feedback import balance_rows, fmt_time, make_tips
+from audio_feedback import GENRES, KINDS, balance_rows, fmt_time, make_tips
 from audio_loader import check_extension, prepared_audio
 
 app = Flask(__name__)
@@ -36,6 +36,12 @@ def analyze():
     if error:
         return upload_error(error, 400)
 
+    # Keuzes uit het formulier; zonder keuze geldt "mix" en "house"
+    kind = request.form.get("kind", "mix")
+    genre = request.form.get("genre", "house")
+    if kind not in KINDS or genre not in GENRES:
+        return upload_error("Ongeldige keuze", 400)
+
     try:
         with prepared_audio(f, ext) as path:
             r = analyse(path)
@@ -50,7 +56,7 @@ def analyze():
         lufs=round(r["lufs"], 1),
         true_peak=round(r["true_peak_db"], 1),
         plr=round(r["plr_drop"], 1),
-        tips=make_tips(r),
+        tips=make_tips(r, kind, genre),
         balance=balance_rows(r["balance"]),
         peaks=r["peaks"],
     )

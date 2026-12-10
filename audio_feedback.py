@@ -6,6 +6,16 @@ def fmt_time(seconds):
     return f"{m}:{s:02d}"
 
 
+KINDS = ("mix", "master")
+GENRES = ("house", "ukg")
+
+# Eigen referentiewaarden per genre, in dB per band: "sub": (laagste, hoogste)
+REFERENCES = {
+    "house": {},
+    "ukg": {},
+}
+
+
 BAND_LABELS = [
     ("sub", "Sub (20-60 Hz)"),
     ("bass", "Bas (60-120 Hz)"),
@@ -25,7 +35,8 @@ def balance_rows(balance):
     ]
 
 
-def make_tips(r):
+def make_tips(r, kind="mix", genre="house"):
+    """kind is "mix" of "master", genre is "house" of "ukg"."""
     tips = []
 
     # Clipping en headroom
