@@ -177,6 +177,18 @@ def balance_rows(balance, genre):
     ]
 
 
+def guess_kind(r):
+    """Raadt of de track een ongemasterde mix of een afgewerkte master is, op basis van de loudness.
+
+    Een mix zit meestal ruim onder -12 LUFS; uitgebrachte tracks (zeker clubmuziek) zitten rond -9 tot -6.
+    Geeft (kind, uitleg).
+    """
+    lufs = r["lufs"]
+    if lufs > -11:
+        return "master", f"Je track meet {lufs:.1f} LUFS. Dat is zo hard dat het waarschijnlijk al een gemasterde of gelimite track is."
+    return "mix", f"Je track meet {lufs:.1f} LUFS. Dat is zacht genoeg voor een ongemasterde mix."
+
+
 def tip(level, area, title, text, fix=None):
     """level: crit (oplossen), warn (aanpakken), info (let op), good (in orde)."""
     return {"level": level, "area": area, "title": title, "text": text, "fix": fix}
@@ -208,8 +220,9 @@ def make_tips(r, kind="mix", genre="house"):
     elif kind == "master" and tp > -0.3:
         tips.append(tip(
             "warn", "Headroom", "True peak te hoog voor distributie",
-            f"Je true peak is {tp:.1f} dBTP. Streamingdiensten en MP3-conversie kunnen daar inter-sample clipping van krijgen.",
-            "Zet de ceiling van je limiter op -1 dBTP."))
+            f"Je true peak is {tp:.1f} dBTP. Streamingdiensten en MP3-conversie kunnen daar inter-sample clipping van krijgen. "
+            "Veel uitgebrachte tracks doen dit toch; bij een MP3-bestand komt het ook door de codec zelf.",
+            "Zet de ceiling van je limiter op -1 dBTP. Upload voor de meest betrouwbare meting een WAV-bounce in plaats van een MP3."))
     else:
         tips.append(tip(
             "good", "Headroom", "Genoeg headroom",
@@ -234,20 +247,23 @@ def make_tips(r, kind="mix", genre="house"):
                 "good", "Loudness", "Loudness past bij een mix",
                 f"Je hele track meet {lufs:.1f} LUFS en de luide delen {drop:.1f} LUFS. Dat laat een masteringstap ruimte om te werken."))
     else:
-        if lufs > -6:
+        stream = max(0, lufs + 14)
+        if lufs > -5:
             tips.append(tip(
-                "warn", "Loudness", "Master is erg luid",
-                f"Je track meet {lufs:.1f} LUFS. Boven -6 LUFS is er bijna altijd geen dynamiek meer over en pakt de limiter je kicks weg.",
-                "Zet je limiter zachter. Een clubmaster zit meestal rond -9 tot -6 LUFS, streaming rond -14."))
+                "warn", "Loudness", "Master is extreem luid",
+                f"Je track meet {lufs:.1f} LUFS. Boven -5 LUFS is er vrijwel geen dynamiek meer over en pakt de limiter je kicks weg.",
+                "Zet je limiter zachter. Een clubmaster zit meestal rond -9 tot -6 LUFS."))
         elif lufs < -16:
             tips.append(tip(
                 "info", "Loudness", "Master is zacht",
                 f"Je track meet {lufs:.1f} LUFS, wat zachter is dan de meeste uitgebrachte tracks. Een DJ moet dan veel gain geven.",
                 "Verhoog de input van je limiter tot je rond -9 LUFS komt, zonder dat de kick wegvalt."))
         else:
+            context = (f" Streamingdiensten (rond -14 LUFS) zetten een track als deze zo'n {stream:.0f} dB zachter."
+                       if stream >= 1 else "")
             tips.append(tip(
-                "good", "Loudness", "Loudness past bij een master",
-                f"Je track meet {lufs:.1f} LUFS. Dat is een gangbaar niveau voor uitgebrachte tracks."))
+                "good", "Loudness", "Loudness is gangbaar voor een master",
+                f"Je track meet {lufs:.1f} LUFS. Voor clubmuziek is -9 tot -6 LUFS gebruikelijk.{context}"))
 
     # --- Dynamiek ---
     plr = r["plr_drop"]
@@ -434,4 +450,33 @@ def make_metrics(r, genre):
         {"label": "Bas in mono", "value": f"{lc:.2f}" if lc is not None else "-", "unit": "", "hint": "1.00 is mono"},
         {"label": "Mono-verlies", "value": f"{abs(r.get('mono_loss_db', 0.0)):.1f}" if r["stereo"] else "-", "unit": "dB", "hint": "bij optellen L+R"},
         {"label": "Stereobreedte", "value": f"{abs(width):.1f}" if width is not None else "-", "unit": "dB", "hint": "zij onder midden"},
+    ]
+
+
+def make_stats(r):
+    """Extra statistieken voor de tab met grafieken."""
+    st = r["stats"]
+    key = r.get("key")
+    if key:
+        if key["confidence"] >= 0.7:
+            zeker = "redelijk zeker"
+        elif key["confidence"] >= 0.5:
+            zeker = "onzeker"
+        else:
+            zeker = "erg onzeker"
+        key_card = {"label": "Toonsoort (schatting)", "value": key["name"], "unit": "", "hint": f"Camelot {key['camelot']} · {zeker}"}
+    else:
+        key_card = {"label": "Toonsoort (schatting)", "value": "-", "unit": "", "hint": "niet te bepalen"}
+
+    low_share = sum(10 ** (r["balance"][b] / 10) for b in ("sub", "bass")) * 100
+    loudest = st.get("loudest_s")
+    ch = "stereo" if st["channels"] == 2 else "mono" if st["channels"] == 1 else f"{st['channels']} kanalen"
+    return [
+        key_card,
+        {"label": "Energie onder 120 Hz", "value": f"{low_share:.0f}", "unit": "%", "hint": "aandeel van het totaal"},
+        {"label": "Helderheid", "value": f"{st['centroid_hz'] / 1000:.1f}", "unit": "kHz", "hint": "gemiddelde frequentie"},
+        {"label": "Ritmische drukte", "value": f"{st['onsets_per_s']:.1f}", "unit": "per sec", "hint": "aanslagen"},
+        {"label": "Luidste moment", "value": fmt_time(loudest) if loudest is not None else "-", "unit": "", "hint": "hoogste loudness"},
+        {"label": "Stilte begin / eind", "value": f"{st['intro_silence_s']:.1f} / {st['outro_silence_s']:.1f}", "unit": "s", "hint": "onder -60 dB"},
+        {"label": "Bestand", "value": f"{st['sample_rate'] / 1000:g}", "unit": "kHz", "hint": ch},
     ]

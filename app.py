@@ -4,8 +4,8 @@ import os
 from flask import Flask, render_template, request
 
 from audio_analysis import analyse
-from audio_feedback import (GENRE_INFO, GENRE_NAMES, GENRES, KINDS, balance_rows, fmt_time,
-                            make_metrics, make_summary, make_tips)
+from audio_feedback import (GENRE_INFO, GENRE_NAMES, GENRES, KINDS, balance_rows, fmt_time, guess_kind,
+                            make_metrics, make_stats, make_summary, make_tips)
 from audio_loader import check_extension, prepared_audio
 
 app = Flask(__name__)
@@ -41,11 +41,6 @@ def analyze():
     if error:
         return upload_error(error, 400, genre)
 
-    # Mix of master maakt voor de gebruiker niet uit; we gaan uit van een mix
-    kind = request.form.get("kind", "mix")
-    if kind not in KINDS:
-        return upload_error("Ongeldige keuze", 400, genre)
-
     try:
         with prepared_audio(f, ext) as path:
             r = analyse(path)
@@ -53,18 +48,36 @@ def analyze():
         app.logger.exception("Analyse mislukt voor %s", f.filename)
         return upload_error("Kon het bestand niet lezen", 422, genre)
 
-    tips = make_tips(r, kind, genre)
+    # We raden of dit een mix of een master is; op de resultatenpagina kan de gebruiker wisselen.
+    detected, kind_why = guess_kind(r)
+    variants = {}
+    for kind in KINDS:
+        tips = make_tips(r, kind, genre)
+        variants[kind] = {"tips": tips, "summary": make_summary(tips, genre)}
     return render_template(
         "results.html",
         filename=f.filename,
         duration=fmt_time(r["duration"]),
         genre_name=GENRE_NAMES[genre],
-        summary=make_summary(tips, genre),
+        variants=variants,
+        detected=detected,
+        kind_why=kind_why,
         metrics=make_metrics(r, genre),
-        tips=tips,
         balance=balance_rows(r["balance"], genre),
         peaks=r["peaks"],
         curve=r["loudness_curve"],
+        stats=make_stats(r),
+        key=r["key"],
+        charts={
+            "duration": r["duration"],
+            "lufs": r["lufs"],
+            "spectro": r["spectro"],
+            "band_time": r["band_time"],
+            "avg_spectrum": r["avg_spectrum"],
+            "loudness": r["loudness_series"],
+            "scope": r["scope"],
+            "key": r["key"],
+        },
     )
 
 if __name__ == "__main__":

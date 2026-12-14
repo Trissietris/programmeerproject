@@ -185,3 +185,33 @@ footer { margin: 80px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--lin
 .bar-status { font-size: .8125rem; font-weight: 500; color: var(--ok); text-align: right; }
 .bar-status.low, .bar-status.high { color: var(--warn); }
 .note { margin: 20px 0 0; color: var(--muted); font-size: .875rem; max-width: 64ch; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 0 28px; }
+.tab {
+  font: inherit; font-weight: 700; color: var(--muted); background: none; border: 0;
+  padding: 12px 18px; margin-bottom: -1px; border-bottom: 3px solid transparent; cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+.panel[hidden] { display: none; }
+
+/* Grafieken */
+.chart-card { margin: 0 0 32px; padding: 20px 22px 18px; border: 1px solid var(--line); border-radius: var(--radius); }
+.chart-card h3 { font-size: 1.125rem; letter-spacing: -0.01em; margin: 0 0 4px; }
+.chart-card p { margin: 0 0 14px; color: var(--muted); font-size: .9375rem; max-width: 64ch; }
+.chart { display: block; width: 100%; height: 220px; }
+.chart.tall { height: 340px; }
+.chart.short { height: 140px; }
+.chart.square { width: 100%; max-width: 320px; height: 320px; margin: 0 auto; }
+
+/* Mix of master */
+.kindbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 18px; }
+.kindbar-label { font-size: .8125rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg-btn { font: inherit; font-size: .9375rem; font-weight: 700; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 5px 16px; cursor: pointer; }
+.seg-btn.active { background: var(--accent); color: #fff; }
+.seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kindbar-why { flex-basis: 100%; color: var(--muted); font-size: .875rem; }
+.verdict[hidden], .tips[hidden] { display: none; }

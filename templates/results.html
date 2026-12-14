@@ -16,18 +16,35 @@
     <h1 class="h1-small">Analyse van je track</h1>
     <p class="meta">{{ filename }} · {{ duration }} · {{ genre_name }}</p>
 
-    <section class="verdict {{ summary.status }}">
+    <div class="tabs" role="tablist" aria-label="Weergave">
+      <button class="tab active" role="tab" id="tab-btn-feedback" aria-controls="tab-feedback" aria-selected="true" data-tab="feedback">Feedback</button>
+      <button class="tab" role="tab" id="tab-btn-charts" aria-controls="tab-charts" aria-selected="false" data-tab="charts">Grafieken en stats</button>
+    </div>
+
+    <div class="panel" id="tab-feedback" role="tabpanel" aria-labelledby="tab-btn-feedback">
+    <div class="kindbar">
+      <span class="kindbar-label">Beoordeeld als</span>
+      <div class="seg" role="group" aria-label="Beoordelen als mix of master">
+        <button type="button" class="seg-btn" data-kind="mix">Mix</button>
+        <button type="button" class="seg-btn" data-kind="master">Master</button>
+      </div>
+      <span class="kindbar-why">Automatisch herkend: {{ kind_why }} Klopt dat niet? Wissel hier.</span>
+    </div>
+
+    {% for kind, v in variants.items() %}
+        <section data-kind="{{ kind }}" class="verdict {{ v.summary.status }}">
       <div class="verdict-text">
         <span class="verdict-label">Eindoordeel</span>
-        <h2>{{ summary.headline }}</h2>
-        <p>{{ summary.text }}</p>
+        <h2>{{ v.summary.headline }}</h2>
+        <p>{{ v.summary.text }}</p>
       </div>
       <div class="verdict-counts">
-        <span class="count crit"><b>{{ summary.counts.crit }}</b> oplossen</span>
-        <span class="count warn"><b>{{ summary.counts.warn }}</b> verbeteren</span>
-        <span class="count good"><b>{{ summary.counts.good }}</b> in orde</span>
+        <span class="count crit"><b>{{ v.summary.counts.crit }}</b> oplossen</span>
+        <span class="count warn"><b>{{ v.summary.counts.warn }}</b> verbeteren</span>
+        <span class="count good"><b>{{ v.summary.counts.good }}</b> in orde</span>
       </div>
     </section>
+    {% endfor %}
 
     <section class="metrics" aria-label="Kernmetingen">
       {% for m in metrics %}
@@ -45,8 +62,9 @@
     <p class="caption">Loudness over de tijd: zo zie je intro, opbouw, drops en breakdowns</p>
 
     <h2 class="section-title">Bevindingen</h2>
-    <ul class="tips">
-      {% for t in tips %}
+    {% for kind, v in variants.items() %}
+    <ul class="tips" data-kind="{{ kind }}">
+      {% for t in v.tips %}
       <li>
         <span class="dot {{ t.level }}"></span>
         <div>
@@ -58,6 +76,7 @@
       </li>
       {% endfor %}
     </ul>
+    {% endfor %}
 
     <section class="how">
       <h2>Frequentiebalans</h2>
@@ -77,22 +96,111 @@
       </div>
       <p class="note">Referentiebereiken zijn richtlijnen voor het genre, geen harde regels. Een track die er net buiten valt kan prima klinken: vertrouw ook op je oren en vergelijk met een referentietrack die je goed vindt.</p>
     </section>
+    </div>
+
+    <div class="panel" id="tab-charts" role="tabpanel" aria-labelledby="tab-btn-charts" hidden>
+      <section class="metrics" aria-label="Statistieken">
+        {% for m in stats %}
+        <div class="metric">
+          <span class="metric-label">{{ m.label }}</span>
+          <span class="metric-value">{{ m.value }}<small>{{ m.unit }}</small></span>
+          <span class="metric-hint">{{ m.hint }}</span>
+        </div>
+        {% endfor %}
+      </section>
+
+      <section class="chart-card">
+        <h3>Spectrogram</h3>
+        <p>Tijd loopt van links naar rechts, laag naar hoog van onder naar boven. Hoe lichter de kleur, hoe meer energie. Je ziet je kick als lichte streepjes onderin, hats bovenin en breakdowns als gaten.</p>
+        <canvas id="c-spectro" class="chart tall" role="img" aria-label="Spectrogram van je track"></canvas>
+      </section>
+
+      <section class="chart-card">
+        <h3>Loudness over de tijd</h3>
+        <p>Short-term loudness in LUFS. Zo zie je of je drops echt harder zijn dan je opbouw en of je intro en outro niet te zacht zijn om te mixen.</p>
+        <canvas id="c-loud" class="chart" role="img" aria-label="Loudness over de tijd"></canvas>
+      </section>
+
+      <section class="chart-card">
+        <h3>Laag, midden en hoog over de tijd</h3>
+        <p>De energie van drie frequentiegebieden naast elkaar. Valt de blauwe lijn weg in je breakdown, dan komt je kick en bas er bij de drop echt weer in. Zo check je ook je arrangement.</p>
+        <canvas id="c-bands" class="chart" role="img" aria-label="Energie per frequentiegebied over de tijd"></canvas>
+      </section>
+
+      <section class="chart-card">
+        <h3>Gemiddeld spectrum</h3>
+        <p>De gemiddelde klankkleur van de luide delen, op een logaritmische as zoals je oor het hoort. De stippellijnen zijn de zes banden uit de frequentiebalans. Een rustig aflopende lijn van laag naar hoog is meestal een goed teken.</p>
+        <canvas id="c-spectrum" class="chart" role="img" aria-label="Gemiddeld frequentiespectrum"></canvas>
+      </section>
+
+      {% if key %}
+      <section class="chart-card">
+        <h3>Toonhoogtes</h3>
+        <p>Welke noten het meest in je track voorkomen (zonder de bas). De blauwe staaf is de waarschijnlijkste grondtoon: <b>{{ key.name }}</b>, Camelot {{ key.camelot }}. Dit is een schatting; bij dancemuziek met weinig akkoorden is dat lastig, dus zie het als hint, niet als feit. DJ's mixen graag tracks met dezelfde of een naastgelegen Camelot-code.</p>
+        <canvas id="c-chroma" class="chart short" role="img" aria-label="Verdeling van noten"></canvas>
+      </section>
+      {% endif %}
+
+      <section class="chart-card">
+        <h3>Stereobeeld</h3>
+        <p>Elk puntje is een moment uit je track. Alles op de verticale lijn is mono (in het midden), alles daarnaast is stereo. Een smalle, rechtopstaande wolk betekent een stevige, mono-vriendelijke mix. Een brede, ronde wolk betekent veel stereobreedte.</p>
+        {% if charts.scope %}
+        <canvas id="c-scope" class="chart square" role="img" aria-label="Stereo vectorscoop"></canvas>
+        {% else %}
+        <p class="note">Je bestand is mono, dus er is geen stereobeeld om te tonen.</p>
+        <canvas id="c-scope" hidden></canvas>
+        {% endif %}
+      </section>
+    </div>
   </main>
   <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
 </div>
 
 <script src="{{ url_for('static', filename='wave.js') }}"></script>
+<script src="{{ url_for('static', filename='charts.js') }}"></script>
 <script>
   var peaks = {{ peaks|tojson }};
   var curve = {{ curve|tojson }};
+  var charts = {{ charts|tojson }};
   var canvas = document.getElementById('wave');
   var curveCanvas = document.getElementById('curve');
+
   function render() {
     drawWave(canvas, peaks, cssColor('--accent'));
     drawWave(curveCanvas, curve, cssColor('--accent'));
+    drawCharts(charts);
   }
+
+  // Tabs: laat één paneel zien en teken daarna opnieuw (verborgen canvassen hebben geen breedte)
+  // Mix of master: toon alleen het oordeel van de gekozen variant
+  var segBtns = document.querySelectorAll('.seg-btn');
+  function showKind(kind) {
+    segBtns.forEach(function (b) {
+      var on = b.dataset.kind === kind;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    document.querySelectorAll('[data-kind].verdict, ul.tips[data-kind]').forEach(function (el) {
+      el.hidden = el.dataset.kind !== kind;
+    });
+  }
+  segBtns.forEach(function (b) { b.addEventListener('click', function () { showKind(b.dataset.kind); }); });
+  showKind({{ detected|tojson }});
+
+  var tabs = document.querySelectorAll('.tab');
+  function showTab(name) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on);
+      document.getElementById('tab-' + t.dataset.tab).hidden = !on;
+    });
+    render();
+    if (history.replaceState) history.replaceState(null, '', name === 'charts' ? '#grafieken' : location.pathname);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { showTab(t.dataset.tab); }); });
   window.addEventListener('resize', render);
-  render();
+  showTab(location.hash === '#grafieken' ? 'charts' : 'feedback');
 </script>
 </body>
 </html>
