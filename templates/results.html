@@ -13,32 +13,69 @@
 <div class="wrap">
   <main>
     <a class="back" href="{{ url_for('index') }}">← Nieuwe track</a>
-    <h1 class="h1-small">Je tips</h1>
-    <p class="meta">{{ filename }} · {{ duration }} · {{ lufs }} LUFS · true peak {{ true_peak }} dB · PLR {{ plr }} dB</p>
+    <h1 class="h1-small">Analyse van je track</h1>
+    <p class="meta">{{ filename }} · {{ duration }} · {{ genre_name }}</p>
+
+    <section class="verdict {{ summary.status }}">
+      <div class="verdict-text">
+        <span class="verdict-label">Eindoordeel</span>
+        <h2>{{ summary.headline }}</h2>
+        <p>{{ summary.text }}</p>
+      </div>
+      <div class="verdict-counts">
+        <span class="count crit"><b>{{ summary.counts.crit }}</b> oplossen</span>
+        <span class="count warn"><b>{{ summary.counts.warn }}</b> verbeteren</span>
+        <span class="count good"><b>{{ summary.counts.good }}</b> in orde</span>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Kernmetingen">
+      {% for m in metrics %}
+      <div class="metric">
+        <span class="metric-label">{{ m.label }}</span>
+        <span class="metric-value">{{ m.value }}<small>{{ m.unit }}</small></span>
+        <span class="metric-hint">{{ m.hint }}</span>
+      </div>
+      {% endfor %}
+    </section>
 
     <div class="wavebox"><canvas id="wave" aria-hidden="true"></canvas></div>
+    <p class="caption">Golfvorm van je track</p>
+    <div class="wavebox small"><canvas id="curve" aria-hidden="true"></canvas></div>
+    <p class="caption">Loudness over de tijd: zo zie je intro, opbouw, drops en breakdowns</p>
 
+    <h2 class="section-title">Bevindingen</h2>
     <ul class="tips">
       {% for t in tips %}
       <li>
-        <span class="dot{% if t.warn %} warn{% endif %}"></span>
-        <div><h3>{{ t.title }}</h3><p>{{ t.text }}</p></div>
+        <span class="dot {{ t.level }}"></span>
+        <div>
+          <span class="area">{{ t.area }}</span>
+          <h3>{{ t.title }}</h3>
+          <p>{{ t.text }}</p>
+          {% if t.fix %}<p class="fix"><b>Zo pak je het aan:</b> {{ t.fix }}</p>{% endif %}
+        </div>
       </li>
       {% endfor %}
     </ul>
 
     <section class="how">
       <h2>Frequentiebalans</h2>
-      <p class="meta">Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track (beide kanalen).</p>
+      <p class="meta">Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track. Het gearceerde vlak is het referentiebereik voor {{ genre_name }}.</p>
       <div class="bars">
         {% for b in balance %}
         <div class="bar-row">
           <span>{{ b.label }}</span>
-          <div class="bar-track"><div class="bar-fill" style="width: {{ b.width }}%"></div></div>
+          <div class="bar-track">
+            <div class="bar-range" style="left: {{ b.range_left }}%; width: {{ b.range_width }}%"></div>
+            <div class="bar-fill {{ b.status }}" style="width: {{ b.width }}%"></div>
+          </div>
           <span class="bar-val">{{ b.db }} dB</span>
+          <span class="bar-status {{ b.status }}">{{ b.status_text }}</span>
         </div>
         {% endfor %}
       </div>
+      <p class="note">Referentiebereiken zijn richtlijnen voor het genre, geen harde regels. Een track die er net buiten valt kan prima klinken: vertrouw ook op je oren en vergelijk met een referentietrack die je goed vindt.</p>
     </section>
   </main>
   <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
@@ -47,8 +84,13 @@
 <script src="{{ url_for('static', filename='wave.js') }}"></script>
 <script>
   var peaks = {{ peaks|tojson }};
+  var curve = {{ curve|tojson }};
   var canvas = document.getElementById('wave');
-  function render() { drawWave(canvas, peaks, cssColor('--accent')); }
+  var curveCanvas = document.getElementById('curve');
+  function render() {
+    drawWave(canvas, peaks, cssColor('--accent'));
+    drawWave(curveCanvas, curve, cssColor('--accent'));
+  }
   window.addEventListener('resize', render);
   render();
 </script>

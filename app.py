@@ -4,15 +4,16 @@ import os
 from flask import Flask, render_template, request
 
 from audio_analysis import analyse
-from audio_feedback import GENRES, KINDS, balance_rows, fmt_time, make_tips
+from audio_feedback import (GENRE_INFO, GENRE_NAMES, GENRES, KINDS, balance_rows, fmt_time,
+                            make_metrics, make_summary, make_tips)
 from audio_loader import check_extension, prepared_audio
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # max 50 MB
 
 
-def upload_error(message, status):
-    return render_template("index.html", error=message), status
+def upload_error(message, status, genre=None):
+    return render_template("index.html", error=message, genres=GENRE_INFO, selected=genre), status
 
 
 @app.errorhandler(413)
@@ -22,45 +23,49 @@ def too_large(_):
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", genres=GENRE_INFO, selected=None)
 
 
 @app.post("/analyze")
 def analyze():
+    genre = request.form.get("genre")
+    if genre not in GENRES:
+        return upload_error("Kies eerst een genre", 400)
+
     f = request.files.get("audio")
     if not f or not f.filename:
-        return upload_error("Geen bestand ontvangen", 400)
+        return upload_error("Geen bestand ontvangen", 400, genre)
 
     ext = os.path.splitext(f.filename)[1].lower()
     error = check_extension(ext)
     if error:
-        return upload_error(error, 400)
+        return upload_error(error, 400, genre)
 
-    # Keuzes uit het formulier; zonder keuze geldt "mix" en "house"
+    # Mix of master maakt voor de gebruiker niet uit; we gaan uit van een mix
     kind = request.form.get("kind", "mix")
-    genre = request.form.get("genre", "house")
-    if kind not in KINDS or genre not in GENRES:
-        return upload_error("Ongeldige keuze", 400)
+    if kind not in KINDS:
+        return upload_error("Ongeldige keuze", 400, genre)
 
     try:
         with prepared_audio(f, ext) as path:
             r = analyse(path)
     except Exception:
         app.logger.exception("Analyse mislukt voor %s", f.filename)
-        return upload_error("Kon het bestand niet lezen", 422)
+        return upload_error("Kon het bestand niet lezen", 422, genre)
 
+    tips = make_tips(r, kind, genre)
     return render_template(
         "results.html",
         filename=f.filename,
         duration=fmt_time(r["duration"]),
-        lufs=round(r["lufs"], 1),
-        true_peak=round(r["true_peak_db"], 1),
-        plr=round(r["plr_drop"], 1),
-        tips=make_tips(r, kind, genre),
-        balance=balance_rows(r["balance"]),
+        genre_name=GENRE_NAMES[genre],
+        summary=make_summary(tips, genre),
+        metrics=make_metrics(r, genre),
+        tips=tips,
+        balance=balance_rows(r["balance"], genre),
         peaks=r["peaks"],
+        curve=r["loudness_curve"],
     )
-
 
 if __name__ == "__main__":
     app.run(debug=True)

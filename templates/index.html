@@ -13,41 +13,46 @@
 <div class="wrap">
   <main>
     <h1>Upload je track, krijg tips voor je mix.</h1>
-    <p class="lead">Handig als je net begint met mixen. Je hoort wat er goed gaat en wat je nog kunt verbeteren, in gewone taal.</p>
+    <p class="lead">Handig als je net begint met producen. Je hoort wat er goed gaat en wat je nog kunt verbeteren, in gewone taal.</p>
 
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
     <form id="form" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
-      <div class="choices">
-        <label>Wat upload je?
-          <select name="kind">
-            <option value="mix">Mix (nog niet gemasterd)</option>
-            <option value="master">Master</option>
-          </select>
-        </label>
-        <label>Genre
-          <select name="genre">
-            <option value="house">House</option>
-            <option value="ukg">UKG</option>
-          </select>
+      <fieldset class="genres">
+        <legend><span class="step-nr">1</span> Welk genre maak je?</legend>
+        <div class="genre-grid">
+          {% for g in genres %}
+          <label class="genre">
+            <input type="radio" name="genre" value="{{ g.id }}" required{% if selected == g.id %} checked{% endif %}>
+            <span class="genre-card">
+              <strong>{{ g.name }}</strong>
+              <span>{{ g.desc }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div class="upload" id="upload">
+        <p class="upload-title"><span class="step-nr">2</span> Upload je track</p>
+        <label class="drop" id="drop">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <input type="file" name="audio" id="file" accept="audio/*" aria-label="Kies een audiobestand" required>
+          <div class="drop-label">
+            <div><strong id="name">Sleep een audiobestand hierheen</strong><br><span id="hint">WAV, MP3, FLAC of OGG · max. 50 MB</span></div>
+            <span class="btn">Kies bestand</span>
+          </div>
         </label>
       </div>
-      <label class="drop" id="drop">
-        <canvas id="wave" aria-hidden="true"></canvas>
-        <input type="file" name="audio" id="file" accept="audio/*" aria-label="Kies een audiobestand" required>
-        <div class="drop-label">
-          <div><strong id="name">Sleep een audiobestand hierheen</strong><br><span>WAV, MP3, FLAC of OGG · max. 50 MB</span></div>
-          <span class="btn">Kies bestand</span>
-        </div>
-      </label>
     </form>
     <p class="loading" id="loading" hidden>Bezig met analyseren, dit duurt een paar seconden…</p>
 
     <section class="how">
       <h2>Zo werkt het</h2>
       <ol class="steps">
+        <li><b>Kies je genre</b><span>House, UKG of Speed Garage.</span></li>
         <li><b>Upload</b><span>Kies een bounce van je track.</span></li>
-        <li><b>Analyse</b><span>We kijken naar volume, headroom en stereo.</span></li>
+        <li><b>Analyse</b><span>We kijken naar volume, headroom, bas en stereo.</span></li>
         <li><b>Tips</b><span>Je krijgt concrete stappen om je mix te verbeteren.</span></li>
       </ol>
     </section>
@@ -60,13 +65,30 @@
   var canvas = document.getElementById('wave');
   var drop = document.getElementById('drop');
   var input = document.getElementById('file');
+  var upload = document.getElementById('upload');
+  var hint = document.getElementById('hint');
+  var genres = document.querySelectorAll('input[name="genre"]');
 
   function render() { drawWave(canvas, idlePeaks(200), cssColor('--wave')); }
   window.addEventListener('resize', render);
   render();
 
+  function genreChosen() {
+    return Array.prototype.some.call(genres, function (g) { return g.checked; });
+  }
+
+  // Uploaden kan pas na het kiezen van een genre
+  function updateLock() {
+    var open = genreChosen();
+    upload.classList.toggle('locked', !open);
+    input.disabled = !open;
+    hint.textContent = open ? 'WAV, MP3, FLAC of OGG · max. 50 MB' : 'Kies eerst een genre hierboven';
+  }
+  genres.forEach(function (g) { g.addEventListener('change', updateLock); });
+  updateLock();
+
   function send() {
-    if (!input.files.length) return;
+    if (!genreChosen() || !input.files.length) return;
     document.getElementById('name').textContent = input.files[0].name;
     document.getElementById('loading').hidden = false;
     document.getElementById('form').submit();
@@ -74,12 +96,16 @@
 
   input.addEventListener('change', send);
   ['dragenter', 'dragover'].forEach(function (e) {
-    drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener(e, function (ev) {
+      ev.preventDefault();
+      if (genreChosen()) drop.classList.add('over');
+    });
   });
   ['dragleave', 'drop'].forEach(function (e) {
     drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); });
   });
   drop.addEventListener('drop', function (ev) {
+    if (!genreChosen()) return;
     input.files = ev.dataTransfer.files;
     send();
   });

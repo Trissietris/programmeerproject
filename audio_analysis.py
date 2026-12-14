@@ -11,6 +11,8 @@ HOP_S = 1              # stap tussen vensters (seconden)
 LOUD_SHARE = 0.3       # de luidste 30% van de vensters noemen we "de drops"
 LOW_CUTOFF_HZ = 120    # onder deze frequentie hoort de bas mono te zijn
 MIN_DURATION_S = 0.5   # pyloudnorm heeft minstens 0,4 s nodig
+TEMPO_MAX_S = 120      # tempo meten we op maximaal zoveel seconden uit het midden
+CURVE_POINTS = 100     # punten in de loudness-grafiek
 
 BANDS = {
     "sub": (20, 60),
@@ -102,6 +104,62 @@ def low_stereo(y, mask, sr):
     return correlation(a, b), level_diff_db(a, b)
 
 
+def stereo_extras(y, mask):
+    """(breedte in dB, mono-verlies in dB), gemeten op de drops.
+
+    Breedte = zijsignaal t.o.v. middensignaal (hoger = breder).
+    Mono-verlies = hoeveel volume je verliest als je L en R optelt (0 = niets, -3 = onafhankelijk, lager = fase-uitdoving).
+    """
+    l, r = y[0][mask], y[1][mask]
+    mid, side = (l + r) / 2, (l - r) / 2
+    width = to_db(np.sqrt(np.mean(side**2))) - to_db(np.sqrt(np.mean(mid**2)))
+    summed = np.mean((l + r) ** 2)
+    separate = 2 * (np.mean(l**2) + np.mean(r**2))
+    loss = float(10 * np.log10(max(summed, 1e-12) / max(separate, 1e-12)))
+    return float(width), loss
+
+
+def loudness_range(values):
+    """Verschil tussen de 10e en 95e percentiel van de short-term loudness (in LU)."""
+    if len(values) < 5:
+        return None
+    return float(np.percentile(values, 95) - np.percentile(values, 10))
+
+
+def loudness_curve(starts, values, n, sr):
+    """Loudness over de tijd, op CURVE_POINTS punten. Weergegeven op een vaste schaal -30..0 LUFS."""
+    if len(values) < 2:
+        return [0.05] * CURVE_POINTS
+    win = WINDOW_S * sr
+    times = (starts + win / 2) / sr
+    grid = np.linspace(0, n / sr, CURVE_POINTS)
+    curve = np.interp(grid, times, values)
+    return np.clip((curve + 30) / 30, 0.05, 1).tolist()
+
+
+def tempo_bpm(y, sr):
+    """Geschat tempo in BPM, gevouwen naar 85-170. None als het niet lukt."""
+    try:
+        target = 22050
+        mono = librosa.resample(y.mean(axis=0), orig_sr=sr, target_sr=target)
+        limit = TEMPO_MAX_S * target
+        if len(mono) > limit:
+            start = (len(mono) - limit) // 2
+            mono = mono[start:start + limit]
+        onset = librosa.onset.onset_strength(y=mono, sr=target)
+        tempo, _ = librosa.beat.beat_track(onset_envelope=onset, sr=target, start_bpm=130)
+        bpm = float(np.atleast_1d(tempo)[0])
+        if bpm <= 0:
+            return None
+        while bpm < 85:
+            bpm *= 2
+        while bpm >= 170:
+            bpm /= 2
+        return bpm
+    except Exception:
+        return None
+
+
 def band_balance(y, mask, sr):
     """Energie per band in dB ten opzichte van het totaal. Vermogen van beide kanalen opgeteld."""
     psd = None
@@ -146,6 +204,11 @@ def analyse(path):
     lr_diff = level_diff_db(y[0][mask], y[1][mask]) if stereo else 0.0
     low_corr, low_lr_diff = low_stereo(y, mask, sr)
     balance = band_balance(y, mask, sr)
+    width, mono_loss = stereo_extras(y, mask) if stereo else (None, 0.0)
+    lra = loudness_range(values)
+    curve = loudness_curve(starts, values, n, sr)
+    bpm = tempo_bpm(y, sr)
+    dc_offset = float(np.abs(y.mean(axis=1)).max())
 
     # 200 pieken om de golfvorm te tekenen
     mono = y.mean(axis=0)
@@ -167,5 +230,11 @@ def analyse(path):
         "low_correlation": low_corr,    # onder 120 Hz (None = geen bas, mono of stil kanaal)
         "low_lr_diff_db": low_lr_diff,  # onder 120 Hz
         "balance": balance,             # dB per band, op de drops
+        "width_db": width,              # zij t.o.v. midden, op de drops (None = mono)
+        "mono_loss_db": mono_loss,      # volumeverlies bij optellen tot mono, op de drops
+        "lra": lra,                     # loudness range in LU (None = te kort)
+        "loudness_curve": curve,        # loudness over de tijd, 0..1 voor de grafiek
+        "bpm": bpm,                     # geschat tempo (None = niet te bepalen)
+        "dc_offset": dc_offset,
         "peaks": peaks,
     }
