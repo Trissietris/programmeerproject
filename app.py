@@ -190,7 +190,9 @@ def calibrate_page(status=200, **context):
 
 @app.get("/calibrate")
 def calibrate():
-    return calibrate_page(saved=request.args.get("saved"), reset=request.args.get("reset"))
+    genre = request.args.get("genre")
+    return calibrate_page(saved=request.args.get("saved"), reset=request.args.get("reset"),
+                          selected=genre if genre in GENRES else None)
 
 
 @app.post("/calibrate/analyze")

@@ -33,6 +33,15 @@
         </div>
       </fieldset>
 
+      <aside class="optional-ref" id="opt-ref" aria-label="Optioneel: eigen referentietracks">
+        <div class="optional-ref-text">
+          <span class="optional-tag">Optioneel</span>
+          <strong id="opt-title">Vergelijk met je eigen referentietracks</strong>
+          <span id="opt-desc">Standaard vergelijk ik je track met algemene richtwaarden voor het genre. Liever vergelijken met tracks die jij goed vindt klinken? Upload ze één keer, ik onthoud ze voor al je volgende analyses.</span>
+        </div>
+        <a class="btn-outline" id="opt-link" href="{{ url_for('calibrate') }}">Referenties instellen</a>
+      </aside>
+
       <div class="upload" id="upload">
         <p class="upload-title"><span class="step-nr">2</span> Upload je track</p>
         <label class="drop" id="drop">
@@ -68,6 +77,9 @@
   var upload = document.getElementById('upload');
   var hint = document.getElementById('hint');
   var genres = document.querySelectorAll('input[name="genre"]');
+  var customGenres = {{ custom_genres|tojson }};
+  var genreNames = {{ genres|map(attribute='name')|list|tojson }};
+  var genreIds = {{ genres|map(attribute='id')|list|tojson }};
 
   function render() { drawWave(canvas, idlePeaks(200), cssColor('--wave')); }
   window.addEventListener('resize', render);
@@ -84,8 +96,32 @@
     input.disabled = !open;
     hint.textContent = open ? 'WAV, MP3, FLAC of OGG · max. 50 MB' : 'Kies eerst een genre hierboven';
   }
-  genres.forEach(function (g) { g.addEventListener('change', updateLock); });
+  // Het optionele blok past zich aan het gekozen genre aan
+  var optTitle = document.getElementById('opt-title');
+  var optDesc = document.getElementById('opt-desc');
+  var optLink = document.getElementById('opt-link');
+  var optBox = document.getElementById('opt-ref');
+  var calibrateUrl = {{ url_for('calibrate')|tojson }};
+  function updateOptional() {
+    var picked = Array.prototype.filter.call(genres, function (g) { return g.checked; })[0];
+    if (!picked) return;
+    var name = genreNames[genreIds.indexOf(picked.value)];
+    var own = customGenres.indexOf(picked.value) !== -1;
+    optBox.classList.toggle('active', own);
+    optLink.href = calibrateUrl + '?genre=' + encodeURIComponent(picked.value);
+    if (own) {
+      optTitle.textContent = 'Je gebruikt je eigen referenties voor ' + name;
+      optDesc.textContent = 'Je track wordt vergeleken met de tracks die je eerder hebt ingesteld. Je kunt ze aanpassen of terugzetten naar de standaardwaarden.';
+      optLink.textContent = 'Aanpassen';
+    } else {
+      optTitle.textContent = 'Vergelijk met je eigen ' + name + '-referenties';
+      optDesc.textContent = 'Standaard vergelijk ik je track met algemene richtwaarden voor ' + name + '. Liever vergelijken met tracks die jij goed vindt klinken? Upload ze één keer, ik onthoud ze voor al je volgende analyses.';
+      optLink.textContent = 'Referenties instellen';
+    }
+  }
+  genres.forEach(function (g) { g.addEventListener('change', function () { updateLock(); updateOptional(); }); });
   updateLock();
+  updateOptional();
 
   function send() {
     if (!genreChosen() || !input.files.length) return;
