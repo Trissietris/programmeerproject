@@ -163,14 +163,15 @@
 <script src="{{ url_for('static', filename='charts.js') }}"></script>
 <script>
   var peaks = {{ peaks|tojson }};
+  var waveRms = {{ wave_rms|tojson }};
   var curve = {{ curve|tojson }};
   var charts = {{ charts|tojson }};
   var canvas = document.getElementById('wave');
   var curveCanvas = document.getElementById('curve');
 
   function render() {
-    drawWave(canvas, peaks, cssColor('--accent'));
-    drawWave(curveCanvas, curve, cssColor('--accent'));
+    drawWave(canvas, peaks, cssColor('--accent'), { inner: waveRms });
+    drawWave(curveCanvas, curve, cssColor('--accent'), { inner: curve.map(function (v) { return v * 0.55; }) });
     drawCharts(charts);
   }
 

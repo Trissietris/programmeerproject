@@ -158,6 +158,7 @@ def analyze():
         balance=balance_rows(r["balance"], ref),
         reference=ref,
         peaks=r["peaks"],
+        wave_rms=r["wave_rms"],
         curve=r["loudness_curve"],
         stats=make_stats(r),
         key=r["key"],

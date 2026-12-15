@@ -15,6 +15,7 @@ LOW_CUTOFF_HZ = 120    # onder deze frequentie hoort de bas mono te zijn
 MIN_DURATION_S = 0.5   # pyloudnorm heeft minstens 0,4 s nodig
 TEMPO_MAX_S = 120      # tempo meten we op maximaal zoveel seconden uit het midden
 MAX_ANALYSIS_S = 600   # langere tracks analyseren we alleen de eerste 10 minuten van (geheugen en rekentijd)
+WAVE_POINTS = 1200     # meetpunten in de golfvorm
 CURVE_POINTS = 100     # punten in de loudness-grafiek
 ANALYSIS_SR = 22050    # samplerate voor tempo, toonsoort en spectrogram
 TIME_FRAMES = 800      # kolommen in het spectrogram en de energie-over-tijd grafiek
@@ -373,11 +374,14 @@ def analyse(path, light=False):
     loudest_s = float((starts[np.argmax(values)] + WINDOW_S * sr / 2) / sr) if len(values) else None
     dc_offset = float(np.abs(y.mean(axis=1)).max())
 
-    # 200 pieken om de golfvorm te tekenen
-    mono = y.mean(axis=0)
-    chunks = np.array_split(np.abs(mono), 200)
-    peaks = np.array([c.max() if len(c) else 0 for c in chunks])
-    peaks = (peaks / (peaks.max() or 1)).tolist()
+    # Golfvorm: per stukje de hoogste piek (over beide kanalen) en de RMS ("body" van het geluid)
+    idx = np.linspace(0, n, WAVE_POINTS, endpoint=False).astype(int)
+    counts = np.diff(np.append(idx, n))
+    peak = np.maximum.reduceat(np.abs(y).max(axis=0), idx)
+    rms = np.sqrt(np.add.reduceat((y ** 2).mean(axis=0), idx) / counts)
+    top = float(peak.max()) or 1.0
+    peaks = (peak / top).round(3).tolist()
+    wave_rms = (rms / top).round(3).tolist()
 
     return {
         "duration": float(n / sr),
@@ -419,4 +423,5 @@ def analyse(path, light=False):
         },
         "dc_offset": dc_offset,
         "peaks": peaks,
+        "wave_rms": wave_rms,
     }

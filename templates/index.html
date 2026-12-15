@@ -81,7 +81,8 @@
   var genreNames = {{ genres|map(attribute='name')|list|tojson }};
   var genreIds = {{ genres|map(attribute='id')|list|tojson }};
 
-  function render() { drawWave(canvas, idlePeaks(200), cssColor('--wave')); }
+  var idle = idleWave(600);
+  function render() { drawWave(canvas, idle.peaks, cssColor('--wave'), { inner: idle.rms }); }
   window.addEventListener('resize', render);
   render();
 
