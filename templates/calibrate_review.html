@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Controleer je referenties – Mixhulp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <a class="back" href="{{ url_for('calibrate') }}">← Opnieuw beginnen</a>
+    <h1 class="h1-small">Controleer je referenties</h1>
+    <p class="meta">{{ genre_name }} · {{ rows|length }} tracks geanalyseerd</p>
+
+    {% if skipped %}
+    <p class="error" role="alert">Overgeslagen: {% for n, why in skipped %}{{ n }} ({{ why }}){% if not loop.last %}, {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if few %}
+    <p class="notice">Met minder dan 5 tracks is het voorstel grof. Ik heb daarom wat extra marge toegevoegd.</p>
+    {% endif %}
+    {% if bpm_spread > 12 %}
+    <p class="notice">De tempo's van je tracks lopen {{ bpm_spread|round|int }} BPM uit elkaar. Dat kan kloppen, maar de tempo-meting kan ook ernaast zitten. Controleer het tempo hieronder.</p>
+    {% endif %}
+
+    <h2 class="section-title">Gemeten per track</h2>
+    <p class="meta">Energie per band in dB ten opzichte van het totaal, op de luide delen van elke track.</p>
+    <div class="table-scroll">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Track</th>{% for b in bands %}<th>{{ b.short }}</th>{% endfor %}<th>BPM</th></tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td class="track-name" title="{{ row.name }}">{{ row.name }}</td>
+            {% for b in bands %}<td>{{ '%.1f'|format(row.balance[b.key]) }}</td>{% endfor %}
+            <td>{{ row.bpm|round|int if row.bpm else '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Voorstel voor het referentiebereik</h2>
+    <p class="meta">Het bereik loopt van je laagste tot je hoogste meting, plus een marge. Pas getallen aan als je een track een uitschieter vindt, of als je ruimer of strenger wilt zijn.</p>
+    <form action="{{ url_for('calibrate_save') }}" method="post">
+      <input type="hidden" name="genre" value="{{ genre }}">
+      <input type="hidden" name="n" value="{{ rows|length }}">
+      <div class="table-scroll">
+        <table class="ref-table">
+          <thead>
+            <tr><th></th>{% for b in bands %}<th>{{ b.short }}</th>{% endfor %}<th>BPM</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="track-name">Nu in gebruik</td>
+              {% for b in bands %}<td class="muted">{{ current.bands[b.key][0] }} tot {{ current.bands[b.key][1] }}</td>{% endfor %}
+              <td class="muted">{{ current.bpm[0] }}-{{ current.bpm[1] }}</td>
+            </tr>
+            <tr>
+              <td class="track-name">Van</td>
+              {% for b in bands %}<td><input type="number" step="0.5" min="-80" max="0" name="{{ b.key }}_lo" value="{{ proposal.bands[b.key][0] }}" aria-label="{{ b.short }} ondergrens" required></td>{% endfor %}
+              <td><input type="number" step="1" min="40" max="220" name="bpm_lo" value="{{ proposal.bpm[0] }}" aria-label="BPM ondergrens" required></td>
+            </tr>
+            <tr>
+              <td class="track-name">Tot</td>
+              {% for b in bands %}<td><input type="number" step="0.5" min="-80" max="0" name="{{ b.key }}_hi" value="{{ proposal.bands[b.key][1] }}" aria-label="{{ b.short }} bovengrens" required></td>{% endfor %}
+              <td><input type="number" step="1" min="40" max="220" name="bpm_hi" value="{{ proposal.bpm[1] }}" aria-label="BPM bovengrens" required></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Wordt bewaard in een cookie in jouw browser, zodat je het niet opnieuw hoeft te doen. Het staat nergens op de server en andere bezoekers merken er niets van.</p>
+      <div class="actions">
+        <button type="submit" class="btn solid">Opslaan voor {{ genre_name }}</button>
+        <a class="link-btn" href="{{ url_for('calibrate') }}">Annuleren</a>
+      </div>
+    </form>
+  </main>
+  <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
+</div>
+</body>
+</html>

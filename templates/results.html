@@ -22,6 +22,8 @@
     </div>
 
     <div class="panel" id="tab-feedback" role="tabpanel" aria-labelledby="tab-btn-feedback">
+    {% if truncated %}<p class="notice">Je track is langer dan {{ max_minutes }} minuten. Ik heb alleen de eerste {{ max_minutes }} minuten geanalyseerd.</p>{% endif %}
+
     <div class="kindbar">
       <span class="kindbar-label">Beoordeeld als</span>
       <div class="seg" role="group" aria-label="Beoordelen als mix of master">
@@ -80,7 +82,8 @@
 
     <section class="how">
       <h2>Frequentiebalans</h2>
-      <p class="meta">Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track. Het gearceerde vlak is het referentiebereik voor {{ genre_name }}.</p>
+      <p class="meta">Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track. Het gearceerde vlak is het referentiebereik voor {{ genre_name }}.
+      {% if reference.custom %}Dat bereik is afgesteld op jouw {{ reference.n }} referentietracks.{% else %}Dit zijn algemene richtwaarden; <a href="{{ url_for('calibrate') }}">vergelijk liever met je eigen referentietracks</a>.{% endif %}</p>
       <div class="bars">
         {% for b in balance %}
         <div class="bar-row">

@@ -25,7 +25,7 @@
           <label class="genre">
             <input type="radio" name="genre" value="{{ g.id }}" required{% if selected == g.id %} checked{% endif %}>
             <span class="genre-card">
-              <strong>{{ g.name }}</strong>
+              <strong>{{ g.name }}{% if g.id in custom_genres %} <em class="own-ref" title="Je gebruikt je eigen referenties voor dit genre">eigen referentie</em>{% endif %}</strong>
               <span>{{ g.desc }}</span>
             </span>
           </label>
@@ -57,7 +57,7 @@
       </ol>
     </section>
   </main>
-  <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
+  <footer>Mixhulp · een hulpmiddel voor beginnende producers · <a href="{{ url_for('calibrate') }}">Eigen referenties instellen (optioneel)</a></footer>
 </div>
 
 <script src="{{ url_for('static', filename='wave.js') }}"></script>

@@ -1,7 +1,14 @@
 """Resultaten leesbaar maken: opmaak, genre-referenties en de bevindingen van de analyse.
 
-Nieuwe regel toevoegen? Zet hem in make_tips. Referentiewaarden aanpassen? Zie REFERENCES.
+Nieuwe regel toevoegen? Zet hem in make_tips.
+
+Referenties: DEFAULT_REFERENCES geldt voor iedereen. Een bezoeker kan via /calibrate zijn eigen referenties
+instellen; die staan alleen in een cookie in zijn eigen browser (zie encode_references en decode_references).
 """
+import base64
+import json
+import math
+from datetime import date
 
 
 def fmt_time(seconds):
@@ -20,12 +27,12 @@ GENRE_INFO = [
 GENRES = tuple(g["id"] for g in GENRE_INFO)
 GENRE_NAMES = {g["id"]: g["name"] for g in GENRE_INFO}
 
-# Referenties per genre.
+# Standaardreferenties per genre, gebruikt zolang een bezoeker geen eigen referenties heeft ingesteld.
 #   "bpm":   (laagste, hoogste) tempo dat bij het genre past
 #   "bands": (laagste, hoogste) energie per band in dB t.o.v. het totaal, gemeten op de luide delen.
-# LET OP: dit zijn startwaarden op basis van richtlijnen voor clubmuziek. Pas ze aan met
-# calibrate.py: draai dat op een map met referentietracks die jij goed vindt klinken.
-REFERENCES = {
+# LET OP: dit zijn startwaarden op basis van richtlijnen voor clubmuziek. Stel ze als eigenaar van de site
+# beter af met calibrate.py op een map met goede referentietracks.
+DEFAULT_REFERENCES = {
     "house": {
         "bpm": (118, 130),
         "bands": {
@@ -48,6 +55,102 @@ REFERENCES = {
         },
     },
 }
+
+# --- Eigen referenties per bezoeker: staan in een cookie, nooit op de server ---
+
+COOKIE_NAME = "mixhulp_refs"
+COOKIE_MAX_AGE = 365 * 24 * 3600     # een jaar
+COOKIE_MAX_CHARS = 4000              # cookies zijn max. ca. 4 KB; langer negeren we
+
+
+def _valid_custom(entry):
+    """Is dit een bruikbare eigen referentie? Streng, want de waarde komt uit een cookie en kan van alles zijn."""
+    try:
+        lo, hi = entry["bpm"]
+        if not (40 <= lo < hi <= 220):
+            return False
+        for key, _ in BAND_LABELS:
+            lo, hi = entry["bands"][key]
+            if not (-80 <= lo < hi <= 0):
+                return False
+        return True
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def decode_references(raw):
+    """Cookie-tekst naar {genre: entry}. Wat niet klopt wordt genegeerd; nooit een fout."""
+    if not raw or len(raw) > COOKIE_MAX_CHARS:
+        return {}
+    try:
+        data = json.loads(base64.urlsafe_b64decode(raw.encode("ascii") + b"=" * (-len(raw) % 4)))
+    except (ValueError, UnicodeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {g: e for g, e in data.items() if g in GENRES and isinstance(e, dict) and _valid_custom(e)}
+
+
+def encode_references(custom):
+    """{genre: entry} naar cookie-tekst (compacte JSON, base64)."""
+    text = json.dumps(custom, separators=(",", ":"))
+    return base64.urlsafe_b64encode(text.encode("utf-8")).decode("ascii").rstrip("=")
+
+
+def get_reference(genre, custom=None):
+    """Referentie voor een genre: de eigen referentie van de bezoeker als die er is, anders de standaard.
+
+    custom is wat decode_references teruggaf. Geeft {"bpm", "bands", "custom", "n", "updated"}.
+    """
+    entry = (custom or {}).get(genre)
+    if entry and _valid_custom(entry):
+        return {
+            "bpm": tuple(entry["bpm"]),
+            "bands": {k: tuple(v) for k, v in entry["bands"].items()},
+            "custom": True,
+            "n": entry.get("n"),
+            "updated": entry.get("updated"),
+        }
+    base = DEFAULT_REFERENCES[genre]
+    return {"bpm": base["bpm"], "bands": base["bands"], "custom": False, "n": None, "updated": None}
+
+
+def with_reference(custom, genre, bpm, bands, n):
+    """Nieuwe versie van de eigen referenties met dit genre toegevoegd of vervangen."""
+    out = dict(custom or {})
+    out[genre] = {
+        "bpm": list(bpm),
+        "bands": {k: list(v) for k, v in bands.items()},
+        "n": int(n),
+        "updated": date.today().isoformat(),
+    }
+    return out
+
+
+def without_reference(custom, genre):
+    return {g: e for g, e in (custom or {}).items() if g != genre}
+
+
+def propose_reference(balances, bpms, genre):
+    """Voorstel voor referentiebereiken uit een lijst referentietracks.
+
+    balances: lijst met dicts {band: dB}. bpms: lijst met tempo's (mag leeg zijn).
+    Het bereik loopt van de laagste tot de hoogste gemeten waarde plus een marge. Met weinig
+    tracks is de marge groter, omdat je dan minder zeker weet wat 'normaal' is voor het genre.
+    """
+    margin = 2.0 if len(balances) < 5 else 1.5
+    # Een band kan nooit meer dan 0 dB van het totaal zijn, en onder -80 dB is het stilte
+    bands = {
+        key: (max(-80, math.floor(min(b[key] for b in balances) - margin)),
+              min(0, math.ceil(max(b[key] for b in balances) + margin)))
+        for key, _ in BAND_LABELS
+    }
+    if bpms:
+        bpm = (max(40, math.floor(min(bpms)) - 2), min(220, math.ceil(max(bpms)) + 2))
+    else:
+        bpm = DEFAULT_REFERENCES[genre]["bpm"]
+    return {"bands": bands, "bpm": bpm}
+
 
 BAND_LABELS = [
     ("sub", "Sub (20-60 Hz)"),
@@ -143,9 +246,9 @@ def pos(db):
     return max(0.0, min(100.0, (db + 40) / 40 * 100))
 
 
-def band_status(balance, genre):
-    """Per band: waar staat hij t.o.v. het referentiebereik van het genre?"""
-    ref = REFERENCES[genre]["bands"]
+def band_status(balance, ref):
+    """Per band: waar staat hij t.o.v. het referentiebereik? ref is een resultaat van get_reference."""
+    ref = ref["bands"]
     out = []
     for key, label in BAND_LABELS:
         db = balance[key]
@@ -160,7 +263,7 @@ def band_status(balance, genre):
     return out
 
 
-def balance_rows(balance, genre):
+def balance_rows(balance, ref):
     """Rijen voor de grafiek van de frequentiebalans, inclusief het referentiebereik van het genre."""
     texts = {"low": "te zwak", "ok": "in balans", "high": "te sterk"}
     return [
@@ -173,7 +276,7 @@ def balance_rows(balance, genre):
             "status": b["status"],
             "status_text": texts[b["status"]],
         }
-        for b in band_status(balance, genre)
+        for b in band_status(balance, ref)
     ]
 
 
@@ -194,10 +297,10 @@ def tip(level, area, title, text, fix=None):
     return {"level": level, "area": area, "title": title, "text": text, "fix": fix}
 
 
-def make_tips(r, kind="mix", genre="house"):
-    """Alle bevindingen, gesorteerd op belang. kind is "mix" of "master"."""
+def make_tips(r, kind="mix", genre="house", ref=None):
+    """Alle bevindingen, gesorteerd op belang. kind is "mix" of "master". ref: zie get_reference."""
     name = GENRE_NAMES[genre]
-    ref = REFERENCES[genre]
+    ref = ref or get_reference(genre)
     tips = []
 
     # --- Headroom en clipping ---
@@ -375,7 +478,7 @@ def make_tips(r, kind="mix", genre="house"):
             "Zet een high-pass (rond 20 Hz) op de master of op de bron die de offset veroorzaakt."))
 
     # --- Frequentiebalans t.o.v. het genre ---
-    bands = band_status(r["balance"], genre)
+    bands = band_status(r["balance"], ref)
     off = sorted((b for b in bands if b["status"] != "ok"), key=lambda b: -b["dev"])
     for b in off[:3]:
         title, text, fix = BAND_ADVICE[(b["key"], b["status"])]
@@ -434,9 +537,9 @@ def make_summary(tips, genre):
             "counts": counts}
 
 
-def make_metrics(r, genre):
+def make_metrics(r, genre, ref=None):
     """Kernmetingen voor het overzicht bovenaan."""
-    lo, hi = REFERENCES[genre]["bpm"]
+    lo, hi = (ref or get_reference(genre))["bpm"]
     lc = r.get("low_correlation")
     width = r.get("width_db")
     lra = r.get("lra")

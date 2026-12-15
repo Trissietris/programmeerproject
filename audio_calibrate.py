@@ -5,7 +5,8 @@ Gebruik:
     python calibrate.py map_met_referentietracks speed_garage
 
 Het script analyseert alle audiobestanden in de map, toont de frequentiebalans per track en
-print een REFERENCES-blok dat je kunt overnemen in audio_feedback.py. Gebruik minstens 5 tracks
+print een blok dat je in audio_feedback.py kunt zetten bij DEFAULT_REFERENCES. Dat zijn de standaardwaarden
+voor alle bezoekers van je site. Bezoekers kunnen ze zelf overschrijven via de pagina /calibrate. Gebruik minstens 5 tracks
 per genre, het liefst commercieel uitgebrachte tracks (die zijn gemasterd, de balans klopt dus
 voor een eindproduct).
 """

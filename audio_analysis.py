@@ -14,6 +14,7 @@ LOUD_SHARE = 0.3       # de luidste 30% van de vensters noemen we "de drops"
 LOW_CUTOFF_HZ = 120    # onder deze frequentie hoort de bas mono te zijn
 MIN_DURATION_S = 0.5   # pyloudnorm heeft minstens 0,4 s nodig
 TEMPO_MAX_S = 120      # tempo meten we op maximaal zoveel seconden uit het midden
+MAX_ANALYSIS_S = 600   # langere tracks analyseren we alleen de eerste 10 minuten van (geheugen en rekentijd)
 CURVE_POINTS = 100     # punten in de loudness-grafiek
 ANALYSIS_SR = 22050    # samplerate voor tempo, toonsoort en spectrogram
 TIME_FRAMES = 800      # kolommen in het spectrogram en de energie-over-tijd grafiek
@@ -310,9 +311,18 @@ def band_balance(f, psd):
     return {n: float(10 * np.log10(max(p / total, 1e-12))) for n, p in power.items()}
 
 
-def analyse(path):
+def analyse(path, light=False):
+    """Analyseer een audiobestand.
+
+    light=True doet alleen wat nodig is voor referentietracks (frequentiebalans en tempo) en is ruim twee
+    keer zo snel. De rest van de sleutels ontbreekt dan in het resultaat.
+    """
+    try:
+        total_s = librosa.get_duration(path=path)
+    except Exception:
+        total_s = None
     # mono=False behoudt beide kanalen; sr=None behoudt de originele samplerate
-    y, sr = librosa.load(path, sr=None, mono=False)
+    y, sr = librosa.load(path, sr=None, mono=False, duration=MAX_ANALYSIS_S)
     if y.ndim == 1:
         y = y[np.newaxis, :]
     stereo = y.shape[0] > 1
@@ -331,6 +341,11 @@ def analyse(path):
     mask, lufs_drop = drop_mask(n, starts, values, sr)
     if lufs_drop is None:
         lufs_drop = lufs
+
+    if light:
+        f, psd = mask_psd(y, mask, sr)
+        mono22 = librosa.resample(y.mean(axis=0), orig_sr=sr, target_sr=ANALYSIS_SR)
+        return {"balance": band_balance(f, psd), "bpm": tempo_bpm(mono22), "lufs": lufs}
 
     # Pieken en dynamiek
     tp = true_peak_db(y, sr)
@@ -366,6 +381,7 @@ def analyse(path):
 
     return {
         "duration": float(n / sr),
+        "truncated": bool(total_s and total_s > MAX_ANALYSIS_S + 1),   # track was langer dan we analyseren
         "lufs": lufs,                   # hele track
         "lufs_drop": lufs_drop,         # de luide delen
         "true_peak_db": tp,

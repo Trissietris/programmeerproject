@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Referenties instellen – Mixhulp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <a class="back" href="{{ url_for('index') }}">← Terug</a>
+    <h1 class="h1-small">Referenties instellen</h1>
+    <p class="lead">Dit is helemaal optioneel. Mixhulp vergelijkt je track standaard met wat normaal is voor een genre. Wil je liever vergelijken met tracks die jij goed vindt klinken? Upload ze hier één keer en Mixhulp onthoudt ze voor al je volgende analyses.</p>
+    <p class="note">Je referenties worden alleen in een cookie in jouw browser bewaard (een jaar), niet op de server. Gebruik je een andere browser of apparaat, of wis je je cookies, dan moet je ze opnieuw instellen. Geüploade tracks worden na de analyse meteen verwijderd.</p>
+
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if saved %}<p class="success" role="status">Opgeslagen. Nieuwe analyses van dit genre gebruiken nu jouw referenties.</p>{% endif %}
+    {% if reset %}<p class="success" role="status">Teruggezet naar de standaardwaarden.</p>{% endif %}
+
+    <section class="chart-card">
+      <h3>Jouw referenties</h3>
+      <ul class="status-list">
+        {% for g in genres %}
+        <li>
+          <div>
+            <b>{{ g.name }}</b>
+            {% if g.custom %}
+            <span class="badge custom">Eigen kalibratie</span>
+            <span class="status-detail">{{ g.n }} tracks · {{ g.updated }}</span>
+            {% else %}
+            <span class="badge">Standaard</span>
+            <span class="status-detail">algemene richtwaarden</span>
+            {% endif %}
+          </div>
+          {% if g.custom %}
+          <form action="{{ url_for('calibrate_reset') }}" method="post">
+            <input type="hidden" name="genre" value="{{ g.id }}">
+            <button type="submit" class="link-btn">Terug naar standaard</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <form id="form" action="{{ url_for('calibrate_analyze') }}" method="post" enctype="multipart/form-data">
+      <fieldset class="genres">
+        <legend><span class="step-nr">1</span> Voor welk genre?</legend>
+        <div class="genre-grid">
+          {% for g in genres %}
+          <label class="genre">
+            <input type="radio" name="genre" value="{{ g.id }}" required{% if selected == g.id %} checked{% endif %}>
+            <span class="genre-card"><strong>{{ g.name }}</strong></span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <p class="upload-title"><span class="step-nr">2</span> Upload {{ max_tracks // 2 }} tot {{ max_tracks }} referentietracks</p>
+      <label class="calib-drop" id="drop">
+        <input type="file" name="audio" id="files" accept="audio/*" multiple required>
+        <strong id="files-label">Kies meerdere bestanden</strong>
+        <span>WAV, MP3, FLAC, OGG of M4A · max. 50 MB per bestand · minimaal 3</span>
+      </label>
+      <ul class="tips-list">
+        <li>Kies tracks die goed klinken in het genre en die je als voorbeeld wilt gebruiken. Liefst uitgebrachte tracks.</li>
+        <li>Hoe meer tracks, hoe betrouwbaarder. Met 5 of meer krijg je een veel beter beeld dan met 3.</li>
+        <li>Een WAV-bestand is nauwkeuriger dan een MP3.</li>
+      </ul>
+      <button type="submit" class="btn solid" id="go">Analyseer referenties</button>
+      <p class="loading" id="loading" hidden>Bezig met analyseren. Dit duurt een paar seconden per track, even geduld…</p>
+    </form>
+  </main>
+  <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
+</div>
+<script>
+  var input = document.getElementById('files');
+  input.addEventListener('change', function () {
+    var n = input.files.length;
+    document.getElementById('files-label').textContent = n ? n + (n === 1 ? ' bestand gekozen' : ' bestanden gekozen') : 'Kies meerdere bestanden';
+  });
+  document.getElementById('form').addEventListener('submit', function () {
+    document.getElementById('go').disabled = true;
+    document.getElementById('loading').hidden = false;
+  });
+</script>
+</body>
+</html>
