@@ -1,16 +1,8 @@
-/* Voorpagina: het blok voor eigen referenties en de uitleg "zo werkt het". */
+/* Voorpagina: het blok voor eigen referenties, een gele infoballon. */
 
-/* Optioneel: eigen referenties */
-.optional-ref { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 0 0 32px; padding: 18px 20px; border: 1.5px dashed var(--line); border-radius: var(--radius); }
-.optional-ref.active { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
-.optional-ref-text { display: grid; gap: 3px; flex: 1 1 320px; }
-.optional-ref-text strong { font-size: 1rem; }
-.optional-ref-text span:last-child { color: var(--muted); font-size: .875rem; line-height: 1.5; max-width: 58ch; }
-.optional-tag { justify-self: start; font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
-
-/* Zo werkt het */
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px; list-style: none; padding: 0; margin: 0; counter-reset: s; }
-.steps li { counter-increment: s; }
-.steps li::before { content: counter(s); display: block; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
-.steps b { display: block; font-weight: 700; }
-.steps span { color: var(--muted); font-size: .9375rem; }
+.optional-ref { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; margin: 12px 0 0; padding: 8px 10px; background: var(--tooltip); border: 1px solid var(--ink); }
+.optional-ref.active { background: #e8eef9; border-color: var(--navy); }
+.optional-ref-text { flex: 1 1 300px; }
+.optional-ref-text span:last-child { display: block; color: var(--ink); font-size: 11px; max-width: 70ch; }
+.optional-tag { color: var(--muted); }
+.optional-ref .btn-outline { align-self: center; }

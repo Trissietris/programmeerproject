@@ -9,9 +9,9 @@ export function drawChroma(canvas, d) {
   c.ctx.textAlign = 'center'; c.ctx.textBaseline = 'top';
   for (var i = 0; i < n; i++) {
     var h = Math.max(2, vals[i] * ph), x = 10 + i * bw + bw * 0.15, y = 8 + ph - h;
-    c.ctx.fillStyle = i === d.key.tonic ? cssColor('--accent') : cssColor('--wave');
+    c.ctx.fillStyle = i === d.key.tonic ? cssColor('--accent') : cssColor('--shade');
     c.ctx.beginPath();
-    if (c.ctx.roundRect) c.ctx.roundRect(x, y, bw * 0.7, h, 3); else c.ctx.rect(x, y, bw * 0.7, h);
+    c.ctx.rect(x, y, bw * 0.7, h);
     c.ctx.fill();
     c.ctx.fillStyle = i === d.key.tonic ? cssColor('--ink') : cssColor('--muted');
     c.ctx.fillText(d.key.notes[i], 10 + i * bw + bw / 2, 8 + ph + 8);

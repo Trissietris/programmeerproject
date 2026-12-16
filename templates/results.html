@@ -1,13 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Je tips – Mixhulp{% endblock %}
+{% block wrap_class %}wide{% endblock %}
+{% block status %}{{ filename }} · {{ duration }} · {{ genre_name }}{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
 {% endblock %}
 {% block content %}
-    <a class="back" href="{{ url_for('index') }}">← Nieuwe track</a>
-    <h1 class="h1-small">Analyse van je track</h1>
-    <p class="meta">{{ filename }} · {{ duration }} · {{ genre_name }}</p>
+    <div class="results-head">
+      <div>
+        <h1>Analyse van je track</h1>
+        <p class="meta">{{ filename }} · {{ duration }} · {{ genre_name }}</p>
+      </div>
+      <a class="btn" href="{{ url_for('index') }}">« Nieuwe track</a>
+    </div>
 
     <div class="tabs" role="tablist" aria-label="Weergave">
       <button class="tab active" role="tab" id="tab-btn-feedback" aria-controls="tab-feedback" aria-selected="true" data-tab="feedback">Feedback</button>
@@ -17,136 +23,181 @@
     <div class="panel" id="tab-feedback" role="tabpanel" aria-labelledby="tab-btn-feedback">
     {% if truncated %}<p class="notice">Je track is langer dan {{ max_minutes }} minuten. Ik heb alleen de eerste {{ max_minutes }} minuten geanalyseerd.</p>{% endif %}
 
-    <div class="kindbar">
-      <span class="kindbar-label">Beoordeeld als</span>
-      <div class="seg" role="group" aria-label="Beoordelen als mix of master">
-        <button type="button" class="seg-btn" data-kind="mix">Mix</button>
-        <button type="button" class="seg-btn" data-kind="master">Master</button>
-      </div>
-      <span class="kindbar-why">Automatisch herkend: {{ kind_why }} Klopt dat niet? Wissel hier.</span>
-    </div>
-
-    {% for kind, v in variants.items() %}
-        <section data-kind="{{ kind }}" class="verdict {{ v.summary.status }}">
-      <div class="verdict-text">
-        <span class="verdict-label">Eindoordeel</span>
-        <h2>{{ v.summary.headline }}</h2>
-        <p>{{ v.summary.text }}</p>
-      </div>
-      <div class="verdict-counts">
-        <span class="count crit"><b>{{ v.summary.counts.crit }}</b> oplossen</span>
-        <span class="count warn"><b>{{ v.summary.counts.warn }}</b> verbeteren</span>
-        <span class="count good"><b>{{ v.summary.counts.good }}</b> in orde</span>
-      </div>
-    </section>
-    {% endfor %}
-
-    <section class="metrics" aria-label="Kernmetingen">
-      {% for m in metrics %}
-      <div class="metric">
-        <span class="metric-label">{{ m.label }}</span>
-        <span class="metric-value">{{ m.value }}<small>{{ m.unit }}</small></span>
-        <span class="metric-hint">{{ m.hint }}</span>
-      </div>
-      {% endfor %}
-    </section>
-
-    <div class="wavebox"><canvas id="wave" aria-hidden="true"></canvas></div>
-    <p class="caption">Golfvorm van je track</p>
-    <div class="wavebox small"><canvas id="curve" aria-hidden="true"></canvas></div>
-    <p class="caption">Loudness over de tijd: zo zie je intro, opbouw, drops en breakdowns</p>
-
-    <h2 class="section-title">Bevindingen</h2>
-    {% for kind, v in variants.items() %}
-    <ul class="tips" data-kind="{{ kind }}">
-      {% for t in v.tips %}
-      <li>
-        <span class="dot {{ t.level }}"></span>
-        <div>
-          <span class="area">{{ t.area }}</span>
-          <h3>{{ t.title }}</h3>
-          <p>{{ t.text }}</p>
-          {% if t.fix %}<p class="fix"><b>Zo pak je het aan:</b> {{ t.fix }}</p>{% endif %}
-        </div>
-      </li>
-      {% endfor %}
-    </ul>
-    {% endfor %}
-
-    <section class="info-block">
-      <h2>Frequentiebalans</h2>
-      <p class="meta">Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track. Het gearceerde vlak is het referentiebereik voor {{ genre_name }}.
-      {% if reference.custom %}Dat bereik is afgesteld op jouw {{ reference.n }} referentietracks.{% else %}Dit zijn algemene richtwaarden; <a href="{{ url_for('calibrate') }}">vergelijk liever met je eigen referentietracks</a>.{% endif %}</p>
-      <div class="bars">
-        {% for b in balance %}
-        <div class="bar-row">
-          <span>{{ b.label }}</span>
-          <div class="bar-track">
-            <div class="bar-range" style="left: {{ b.range_left }}%; width: {{ b.range_width }}%"></div>
-            <div class="bar-fill {{ b.status }}" style="width: {{ b.width }}%"></div>
+    <div class="overview">
+      <section class="group overview-verdict">
+        <h2 class="group-title">Eindoordeel</h2>
+        <div class="kindbar">
+          <span>Beoordeeld als:</span>
+          <div class="seg" role="group" aria-label="Beoordelen als mix of master">
+            <button type="button" class="seg-btn" data-kind="mix">Mix</button>
+            <button type="button" class="seg-btn" data-kind="master">Master</button>
           </div>
-          <span class="bar-val">{{ b.db }} dB</span>
-          <span class="bar-status {{ b.status }}">{{ b.status_text }}</span>
+        </div>
+        <p class="kindbar-why">Automatisch herkend: {{ kind_why }} Klopt dat niet? Wissel hier.</p>
+
+        {% for kind, v in variants.items() %}
+        <div data-kind="{{ kind }}" class="verdict kind-variant {{ v.summary.status }}">
+          <div class="verdict-msg">
+            <span class="icon big {{ v.summary.status }}" aria-hidden="true"></span>
+            <div>
+              <h3>{{ v.summary.headline }}</h3>
+              <p>{{ v.summary.text }}</p>
+            </div>
+          </div>
+          <div class="verdict-counts">
+            <span class="count crit"><b>{{ v.summary.counts.crit }}</b>oplossen</span>
+            <span class="count warn"><b>{{ v.summary.counts.warn }}</b>verbeteren</span>
+            <span class="count good"><b>{{ v.summary.counts.good }}</b>in orde</span>
+          </div>
         </div>
         {% endfor %}
-      </div>
-      <p class="note">Referentiebereiken zijn richtlijnen voor het genre, geen harde regels. Een track die er net buiten valt kan prima klinken: vertrouw ook op je oren en vergelijk met een referentietrack die je goed vindt.</p>
-    </section>
+      </section>
+
+      <section class="group overview-wave">
+        <h2 class="group-title">Golfvorm</h2>
+        <div class="lcd-screen">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <canvas id="curve" class="curve" aria-hidden="true"></canvas>
+        </div>
+        <p class="caption">Boven: de golfvorm. Onder: loudness over de tijd, zo zie je intro, opbouw, drops en breakdowns.</p>
+      </section>
     </div>
 
-    <div class="panel" id="tab-charts" role="tabpanel" aria-labelledby="tab-btn-charts" hidden>
-      <section class="metrics" aria-label="Statistieken">
-        {% for m in stats %}
+    <section class="group">
+      <h2 class="group-title">Kernmetingen</h2>
+      <div class="metrics">
+        {% for m in metrics %}
         <div class="metric">
           <span class="metric-label">{{ m.label }}</span>
           <span class="metric-value">{{ m.value }}<small>{{ m.unit }}</small></span>
           <span class="metric-hint">{{ m.hint }}</span>
         </div>
         {% endfor %}
+      </div>
+    </section>
+
+    {% for kind, v in variants.items() %}
+    {% set todo = v.tips | rejectattr('level', 'equalto', 'good') | list %}
+    {% if todo %}
+    <section class="group kind-variant" data-kind="{{ kind }}">
+      <h2 class="group-title">Werkpunten ({{ todo | length }})</h2>
+      <ul class="tips">
+        {% for t in todo %}
+        <li class="tip well">
+          <span class="icon {{ t.level }}" aria-hidden="true"></span>
+          <div class="tip-body">
+            <span class="area">{{ t.area }}</span>
+            <h3>{{ t.title }}</h3>
+            <p>{{ t.text }}</p>
+            {% if t.fix %}<p class="fix"><b>Zo pak je het aan:</b> {{ t.fix }}</p>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% endfor %}
+
+    <div class="lower">
+      {% for kind, v in variants.items() %}
+      {% set good = v.tips | selectattr('level', 'equalto', 'good') | list %}
+      <section class="group good-list kind-variant" data-kind="{{ kind }}">
+        <h2 class="group-title">Gaat goed ({{ good | length }})</h2>
+        <ul class="well">
+          {% for t in good %}
+          <li>
+            <span class="icon" aria-hidden="true"></span>
+            <div><b>{{ t.title }}</b> <span class="area">{{ t.area }}</span><p>{{ t.text }}</p></div>
+          </li>
+          {% else %}
+          <li class="empty">Nog niets helemaal in orde. Begin bij de werkpunten hierboven.</li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+
+      <section class="group balance">
+        <h2 class="group-title">Frequentiebalans</h2>
+        <p>Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track. Het gearceerde vlak is het referentiebereik voor {{ genre_name }}.
+        {% if reference.custom %}Dat bereik is afgesteld op jouw {{ reference.n }} referentietracks.{% else %}Dit zijn algemene richtwaarden; <a href="{{ url_for('calibrate') }}">vergelijk liever met je eigen referentietracks</a>.{% endif %}</p>
+        <div class="bars">
+          {% for b in balance %}
+          <div class="bar-row">
+            <span class="bar-name">{{ b.label }}</span>
+            <div class="bar-track">
+              <div class="bar-range" style="left: {{ b.range_left }}%; width: {{ b.range_width }}%"></div>
+              <div class="bar-fill {{ b.status }}" style="width: {{ b.width }}%"></div>
+            </div>
+            <span class="bar-val">{{ b.db }} dB</span>
+            <span class="bar-status {{ b.status }}">{{ b.status_text }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="note">Referentiebereiken zijn richtlijnen voor het genre, geen harde regels. Een track die er net buiten valt kan prima klinken: vertrouw ook op je oren en vergelijk met een referentietrack die je goed vindt.</p>
+      </section>
+    </div>
+    </div>
+
+    <div class="panel" id="tab-charts" role="tabpanel" aria-labelledby="tab-btn-charts" hidden>
+      <section class="group">
+        <h2 class="group-title">Statistieken</h2>
+        <div class="metrics">
+          {% for m in stats %}
+          <div class="metric">
+            <span class="metric-label">{{ m.label }}</span>
+            <span class="metric-value">{{ m.value }}<small>{{ m.unit }}</small></span>
+            <span class="metric-hint">{{ m.hint }}</span>
+          </div>
+          {% endfor %}
+        </div>
       </section>
 
-      <section class="card">
-        <h3>Spectrogram</h3>
+      <section class="group">
+        <h2 class="group-title">Spectrogram</h2>
         <p>Tijd loopt van links naar rechts, laag naar hoog van onder naar boven. Hoe lichter de kleur, hoe meer energie. Je ziet je kick als lichte streepjes onderin, hats bovenin en breakdowns als gaten.</p>
-        <canvas id="c-spectro" class="chart tall" role="img" aria-label="Spectrogram van je track"></canvas>
+        <div class="well"><canvas id="c-spectro" class="chart tall" role="img" aria-label="Spectrogram van je track"></canvas></div>
       </section>
 
-      <section class="card">
-        <h3>Loudness over de tijd</h3>
-        <p>Short-term loudness in LUFS. Zo zie je of je drops echt harder zijn dan je opbouw en of je intro en outro niet te zacht zijn om te mixen.</p>
-        <canvas id="c-loud" class="chart" role="img" aria-label="Loudness over de tijd"></canvas>
-      </section>
+      <div class="chart-row">
+        <section class="group">
+          <h2 class="group-title">Loudness over de tijd</h2>
+          <p>Short-term loudness in LUFS. Zo zie je of je drops echt harder zijn dan je opbouw en of je intro en outro niet te zacht zijn om te mixen.</p>
+          <div class="well"><canvas id="c-loud" class="chart" role="img" aria-label="Loudness over de tijd"></canvas></div>
+        </section>
 
-      <section class="card">
-        <h3>Laag, midden en hoog over de tijd</h3>
-        <p>De energie van drie frequentiegebieden naast elkaar. Valt de blauwe lijn weg in je breakdown, dan komt je kick en bas er bij de drop echt weer in. Zo check je ook je arrangement.</p>
-        <canvas id="c-bands" class="chart" role="img" aria-label="Energie per frequentiegebied over de tijd"></canvas>
-      </section>
+        <section class="group">
+          <h2 class="group-title">Laag, midden en hoog over de tijd</h2>
+          <p>De energie van drie frequentiegebieden, afgevlakt zodat je de grote lijn ziet. Valt de blauwe lijn weg in je breakdown, dan komt je kick en bas er bij de drop echt weer in.</p>
+          <div class="well"><canvas id="c-bands" class="chart" role="img" aria-label="Energie per frequentiegebied over de tijd"></canvas></div>
+        </section>
+      </div>
 
-      <section class="card">
-        <h3>Gemiddeld spectrum</h3>
-        <p>De gemiddelde klankkleur van de luide delen, op een logaritmische as zoals je oor het hoort. De stippellijnen zijn de zes banden uit de frequentiebalans. Een rustig aflopende lijn van laag naar hoog is meestal een goed teken.</p>
-        <canvas id="c-spectrum" class="chart" role="img" aria-label="Gemiddeld frequentiespectrum"></canvas>
-      </section>
+      <div class="chart-row thirds">
+        <section class="group">
+          <h2 class="group-title">Gemiddeld spectrum</h2>
+          <p>De gemiddelde klankkleur van de luide delen, op een logaritmische as zoals je oor het hoort. De stippellijnen zijn de zes banden uit de frequentiebalans. Een rustig aflopende lijn van laag naar hoog is meestal een goed teken.</p>
+          <div class="well"><canvas id="c-spectrum" class="chart" role="img" aria-label="Gemiddeld frequentiespectrum"></canvas></div>
+        </section>
 
-      {% if key %}
-      <section class="card">
-        <h3>Toonhoogtes</h3>
-        <p>Welke noten het meest in je track voorkomen (zonder de bas). De blauwe staaf is de waarschijnlijkste grondtoon: <b>{{ key.name }}</b>, Camelot {{ key.camelot }}. Dit is een schatting; bij dancemuziek met weinig akkoorden is dat lastig, dus zie het als hint, niet als feit. DJ's mixen graag tracks met dezelfde of een naastgelegen Camelot-code.</p>
-        <canvas id="c-chroma" class="chart short" role="img" aria-label="Verdeling van noten"></canvas>
-      </section>
-      {% endif %}
-
-      <section class="card">
-        <h3>Stereobeeld</h3>
-        <p>Elk puntje is een moment uit je track. Alles op de verticale lijn is mono (in het midden), alles daarnaast is stereo. Een smalle, rechtopstaande wolk betekent een stevige, mono-vriendelijke mix. Een brede, ronde wolk betekent veel stereobreedte.</p>
-        {% if charts.scope %}
-        <canvas id="c-scope" class="chart square" role="img" aria-label="Stereo vectorscoop"></canvas>
-        {% else %}
-        <p class="note">Je bestand is mono, dus er is geen stereobeeld om te tonen.</p>
-        <canvas id="c-scope" hidden></canvas>
+        {% if key %}
+        <section class="group">
+          <h2 class="group-title">Toonhoogtes</h2>
+          <p>Welke noten het meest voorkomen (zonder de bas). De blauwe staaf is de waarschijnlijkste grondtoon: <b>{{ key.name }}</b>, Camelot {{ key.camelot }}. Dit is een schatting: zie het als hint, niet als feit. DJ's mixen graag tracks met dezelfde of een naastgelegen Camelot-code.</p>
+          <div class="well"><canvas id="c-chroma" class="chart" role="img" aria-label="Verdeling van noten"></canvas></div>
+        </section>
         {% endif %}
-      </section>
+
+        <section class="group">
+          <h2 class="group-title">Stereobeeld</h2>
+          <p>Elk puntje is een moment uit je track. Op de verticale lijn is mono, daarnaast is stereo. Een smalle, rechtopstaande wolk is een stevige, mono-vriendelijke mix; een brede, ronde wolk betekent veel stereobreedte.</p>
+          {% if charts.scope %}
+          <div class="well"><canvas id="c-scope" class="chart square" role="img" aria-label="Stereo vectorscoop"></canvas></div>
+          {% else %}
+          <p class="note">Je bestand is mono, dus er is geen stereobeeld om te tonen.</p>
+          <canvas id="c-scope" hidden></canvas>
+          {% endif %}
+        </section>
+      </div>
     </div>
 {% endblock %}
 {% block scripts %}

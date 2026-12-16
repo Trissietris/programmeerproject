@@ -9,7 +9,7 @@ export function setupKindToggle(detected) {
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on);
     });
-    document.querySelectorAll('[data-kind].verdict, ul.tips[data-kind]').forEach((el) => {
+    document.querySelectorAll('.kind-variant[data-kind]').forEach((el) => {
       el.hidden = el.dataset.kind !== kind;
     });
   }

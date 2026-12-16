@@ -11,10 +11,11 @@ const waveCanvas = document.getElementById('wave');
 const curveCanvas = document.getElementById('curve');
 
 function render() {
-  drawWave(waveCanvas, data.peaks, cssColor('--accent'), { inner: data.waveRms });
-  drawWave(curveCanvas, data.curve, cssColor('--accent'), { inner: data.curve.map((v) => v * 0.55) });
+  drawWave(waveCanvas, data.peaks, cssColor('--lcd-ink'), { inner: data.waveRms });
+  drawWave(curveCanvas, data.curve, cssColor('--lcd-ink'), { inner: data.curve.map((v) => v * 0.55), pixel: 2 });
   drawCharts(data.charts);
 }
 
 setupKindToggle(data.detected);
 setupTabs(render);
+if (document.fonts) document.fonts.ready.then(render);   // opnieuw tekenen zodra de lettertypes er zijn

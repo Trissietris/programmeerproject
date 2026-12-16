@@ -1,70 +1,128 @@
-/* Basis: kleuren, letters, indeling en dingen die op alle pagina's terugkomen. */
+/* Basis: kleuren, letters, het hoofdvenster en dingen die op alle pagina's terugkomen.
+   Stijl: een licht desktop-programma van rond 2001. Vlak en klein: Tahoma 12px,
+   3D-randjes, LCD-schermpjes, statusbalk onderin. De 3D-randjes staan als variabelen hieronder. */
 
 :root {
-  --bg: #ffffff;
-  --ink: #17191d;
-  --muted: #6a707a;
-  --line: #e7e9ed;
-  --wave: #c9ced6;
-  --accent: #2f5bff;
-  --accent-soft: #eef2ff;
-  --ok: #1f8a5b;
-  --warn: #b7791f;
-  --crit: #c23a3a;
-  --radius: 14px;
-  --font: "Mulish", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --desk: #f1f3f6;           /* bureaublad (achtergrond) */
+  --desk-2: #e9edf2;         /* tweede kleur van het dither-patroon */
+  --face: #fbfbf9;           /* vensterkleur */
+  --panel: #ffffff;          /* witte vlakken: lijsten, grafieken */
+  --ink: #000000;
+  --muted: #5a5a5a;
+  --line: #e1e0da;           /* rasterlijnen en scheidingen */
+  --shade: #b4b4b0;          /* schaduwkant van een 3D-rand */
+  --dark: #8c8c88;
+  --hilite: #ffffff;         /* lichte kant van een 3D-rand */
+  --accent: #316ac5;         /* selectieblauw */
+  --navy: #0a246a;
+  --link: #0000ee;
+  --ok: #008000;
+  --warn: #d98200;
+  --crit: #cc0000;
+  --tooltip: #ffffe1;        /* gele infoballon */
+  --lcd: #dde7c9;            /* LCD-scherm */
+  --lcd-ink: #2a3620;
+  --wave: #2a3620;           /* golfvorm op het LCD van de voorpagina */
+
+  /* 3D-randen, zoals knoppen en invoervelden toen */
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--hilite), inset -2px -2px var(--shade), inset 2px 2px #ffffff;
+  --sunken: inset 1px 1px var(--shade), inset -1px -1px var(--hilite), inset 2px 2px var(--dark), inset -2px -2px #ffffff;
+  --pressed: inset 1px 1px var(--dark), inset -1px -1px var(--hilite), inset 2px 2px var(--shade);
+
+  --font: Tahoma, Verdana, "DejaVu Sans", Geneva, sans-serif;
+  --head: "Trebuchet MS", Tahoma, Verdana, "DejaVu Sans", sans-serif;
+  --mono: "Lucida Console", "Courier New", "DejaVu Sans Mono", monospace;
+  --lcd-font: "Share Tech Mono", "Lucida Console", monospace;
   color-scheme: light;
   box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 *, *::before, *::after { box-sizing: inherit; }
 body {
   margin: 0;
-  background: var(--bg);
+  padding: 28px 16px 40px;
+  background: repeating-conic-gradient(var(--desk) 0 25%, var(--desk-2) 0 50%) 0 0 / 2px 2px;   /* dither */
   color: var(--ink);
   font-family: var(--font);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.5;
 }
-.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+::selection { background: var(--accent); color: #fff; }
+a { color: var(--link); }
+a:visited { color: #551a8b; }
 
-/* Titels en inleiding */
-h1 {
-  font-size: clamp(2.1rem, 6vw, 3.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-  margin: 72px 0 16px;
+/* Achtergrond: pixelige oscillatorgolven (static/js/shared/backdrop.js) */
+#backdrop { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+
+/* Het hoofdvenster */
+.window {
+  max-width: 760px; margin: 0 auto; padding: 3px;
+  background: var(--face); box-shadow: var(--raised);
 }
-.lead { color: var(--muted); font-size: 1.125rem; max-width: 46ch; margin: 0 0 40px; }
-.h1-small { margin: 32px 0 8px; font-size: clamp(1.75rem, 5vw, 2.5rem); }
+.window.wide { max-width: 1000px; }
+/* Kop met het logo */
+.site-head { display: flex; align-items: center; gap: 10px; margin: 0 3px; padding: 10px 15px 8px; border-bottom: 1px solid var(--line); }
+/* Logo: een LCD-plaatje met een VU-meter */
+.brand {
+  display: inline-flex; align-items: center; gap: 8px; padding: 3px 10px 2px;
+  background: var(--lcd); box-shadow: var(--sunken); color: var(--lcd-ink) !important;
+  font-family: var(--lcd-font); font-size: 19px; letter-spacing: 2px; line-height: 1.2; text-decoration: none;
+}
+.vu { display: flex; align-items: flex-end; gap: 2px; height: 15px; }
+.vu i { width: 3px; background: currentColor; }
+.vu i:nth-child(1) { height: 30%; }
+.vu i:nth-child(2) { height: 55%; }
+.vu i:nth-child(3) { height: 80%; }
+.vu i:nth-child(4) { height: 100%; }
+.vu i:nth-child(5) { height: 65%; }
+.brand:hover .vu i { animation: vu .5s steps(3) infinite alternate; }   /* bij hover gaan de balkjes bewegen */
+.brand:hover .vu i:nth-child(2n) { animation-duration: .35s; }
+.brand:hover .vu i:nth-child(3n) { animation-duration: .6s; }
+@keyframes vu { from { height: 20%; } to { height: 100%; } }
+.tagline { color: var(--muted); font-size: 11px; }
 
-/* Terug-link, tussenkopjes en tekstblokken */
-.back { display: inline-block; margin: 28px 0 0; color: var(--muted); text-decoration: none; font-size: .9375rem; }
-.back:hover { color: var(--ink); }
-.section-title { font-size: 1.375rem; letter-spacing: -0.02em; margin: 40px 0 16px; }
-.meta { color: var(--muted); margin: 0 0 24px; font-size: .9375rem; }
-.note { margin: 20px 0 0; color: var(--muted); font-size: .875rem; max-width: 64ch; }
-.info-block { margin: 80px 0 0; padding: 40px 0 0; border-top: 1px solid var(--line); }
-.info-block h2 { font-size: 1.375rem; letter-spacing: -0.02em; margin: 0 0 20px; }
+.window-body { padding: 16px 18px 20px; }
+
+/* Statusbalk onderin (de voettekst) */
+.statusbar { display: flex; gap: 2px; padding: 2px 0 0; color: var(--ink); }
+.status-pane { padding: 2px 6px; box-shadow: inset 1px 1px var(--shade), inset -1px -1px var(--hilite); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-pane.grow { flex: 1; }
+.ascii { font-family: var(--mono); color: var(--shade); user-select: none; }
+
+/* Titels en tekst */
+h1 { font-family: var(--head); font-size: 22px; line-height: 1.2; font-weight: bold; color: var(--navy); margin: 0 0 6px; }
+h2 { font-family: var(--head); }
+.lead { color: var(--ink); font-size: 13px; max-width: 60ch; margin: 0 0 18px; }
+.h1-small { margin-top: 10px; }
+.meta { color: var(--muted); margin: 0 0 14px; }
+.note { margin: 10px 0 0; color: var(--muted); font-size: 11px; max-width: 80ch; }
+.label { color: var(--muted); }
+hr, .rule { border: 0; height: 2px; margin: 16px 0; box-shadow: inset 0 1px var(--shade), inset 0 -1px var(--hilite); }
 
 /* Meldingen */
-.error { color: var(--warn); margin: 0 0 16px; font-weight: 500; }
-.success { color: var(--ok); margin: 0 0 16px; font-weight: 500; }
-.notice { margin: 0 0 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--accent-soft); color: var(--ink); font-size: .9375rem; }
-.loading { color: var(--muted); margin: 16px 0 0; font-size: .9375rem; }
+.error { margin: 0 0 12px; padding: 6px 10px; background: var(--tooltip); border: 1px solid var(--ink); color: var(--crit); font-weight: bold; }
+.success { margin: 0 0 12px; padding: 6px 10px; background: var(--tooltip); border: 1px solid var(--ink); color: var(--ok); font-weight: bold; }
+.notice { margin: 0 0 12px; padding: 6px 10px; background: var(--tooltip); border: 1px solid var(--ink); }
 
-/* Voettekst en links */
-footer { margin: 80px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
-footer a, .note a, .meta a { color: var(--accent); }
+/* Bezig: een voortgangsbalk met lopende blokjes */
+.loading { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; }
+.loading[hidden] { display: none; }
+.loading::after {
+  content: ""; flex: 0 0 160px; height: 16px; background-color: var(--panel); box-shadow: var(--sunken);
+  background-image: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 10px);
+  background-size: 60px 10px; background-repeat: no-repeat; background-position: -60px 3px;
+  animation: marquee 1.6s steps(20) infinite;
+}
+@keyframes marquee { to { background-position: 160px 3px; } }
 
 /* Canvas (golfvorm en grafieken) */
 canvas { display: block; width: 100%; height: 160px; }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
+  body { padding: 0; }
+  .window-body { padding: 12px 10px 16px; }
+  .tagline, .status-pane.ascii { display: none; }
   canvas { height: 120px; }
-  h1 { margin-top: 36px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

@@ -5,8 +5,10 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/calibrate.css') }}">
 {% endblock %}
 {% block content %}
-    <a class="back" href="{{ url_for('index') }}">← Terug</a>
-    <h1 class="h1-small">Referenties instellen</h1>
+    <div class="results-head">
+      <h1>Referenties instellen</h1>
+      <a class="btn" href="{{ url_for('index') }}">« Terug</a>
+    </div>
     <p class="lead">Dit is helemaal optioneel. Mixhulp vergelijkt je track standaard met wat normaal is voor een genre. Wil je liever vergelijken met tracks die jij goed vindt klinken? Upload ze hier één keer en Mixhulp onthoudt ze voor al je volgende analyses.</p>
     <p class="note">Je referenties worden alleen in een cookie in jouw browser bewaard (een jaar), niet op de server. Gebruik je een andere browser of apparaat, of wis je je cookies, dan moet je ze opnieuw instellen. Geüploade tracks worden na de analyse meteen verwijderd.</p>
 
@@ -14,9 +16,9 @@
     {% if saved %}<p class="success" role="status">Opgeslagen. Nieuwe analyses van dit genre gebruiken nu jouw referenties.</p>{% endif %}
     {% if reset %}<p class="success" role="status">Teruggezet naar de standaardwaarden.</p>{% endif %}
 
-    <section class="card">
-      <h3>Jouw referenties</h3>
-      <ul class="status-list">
+    <section class="group">
+      <h2 class="group-title">Jouw referenties</h2>
+      <ul class="status-list well">
         {% for g in genres %}
         <li>
           <div>
@@ -43,7 +45,7 @@
     <form id="form" action="{{ url_for('calibrate_analyze') }}" method="post" enctype="multipart/form-data">
       <fieldset class="genres">
         <legend><span class="step-nr">1</span> Voor welk genre?</legend>
-        <div class="genre-grid">
+        <div class="genre-grid well">
           {% for g in genres %}
           <label class="genre">
             <input type="radio" name="genre" value="{{ g.id }}" required{% if selected == g.id %} checked{% endif %}>
@@ -53,7 +55,8 @@
         </div>
       </fieldset>
 
-      <p class="upload-title"><span class="step-nr">2</span> Upload {{ max_tracks // 2 }} tot {{ max_tracks }} referentietracks</p>
+      <fieldset class="upload">
+      <legend><span class="step-nr">2</span> Upload {{ max_tracks // 2 }} tot {{ max_tracks }} referentietracks</legend>
       <label class="calib-drop" id="drop">
         <input type="file" name="audio" id="files" accept="audio/*" multiple required>
         <strong id="files-label">Kies meerdere bestanden</strong>
@@ -64,6 +67,7 @@
         <li>Hoe meer tracks, hoe betrouwbaarder. Met 5 of meer krijg je een veel beter beeld dan met 3.</li>
         <li>Een WAV-bestand is nauwkeuriger dan een MP3.</li>
       </ul>
+      </fieldset>
       <button type="submit" class="btn solid" id="go">Analyseer referenties</button>
       <p class="loading" id="loading" hidden>Bezig met analyseren. Dit duurt een paar seconden per track, even geduld…</p>
     </form>

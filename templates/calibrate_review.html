@@ -4,8 +4,10 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/calibrate.css') }}">
 {% endblock %}
 {% block content %}
-    <a class="back" href="{{ url_for('calibrate') }}">← Opnieuw beginnen</a>
-    <h1 class="h1-small">Controleer je referenties</h1>
+    <div class="results-head">
+      <h1>Controleer je referenties</h1>
+      <a class="btn" href="{{ url_for('calibrate') }}">« Opnieuw beginnen</a>
+    </div>
     <p class="meta">{{ genre_name }} · {{ rows|length }} tracks geanalyseerd</p>
 
     {% if skipped %}

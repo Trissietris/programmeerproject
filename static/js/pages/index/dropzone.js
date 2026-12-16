@@ -11,7 +11,7 @@ export function setupDropzone(genres) {
   const hint = document.getElementById('hint');
 
   const idle = idleWave(600);
-  const render = () => drawWave(canvas, idle.peaks, cssColor('--wave'), { inner: idle.rms });
+  const render = () => drawWave(canvas, idle.peaks, cssColor('--wave'), { inner: idle.rms, pixel: 2 });
   window.addEventListener('resize', render);
   render();
 

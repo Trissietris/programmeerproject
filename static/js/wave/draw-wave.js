@@ -17,9 +17,11 @@ function sampleAt(data, i, cols, mode) {
   return Math.max(0, v);
 }
 
+// opts.pixel: grootte van een LCD-pixel in schermpixels. Dan tekenen we op lage resolutie en maken we
+// de randen hard (geen anti-aliasing), zodat het eruitziet als een oud LCD-schermpje.
 export function drawWave(canvas, data, color, opts) {
   opts = opts || {};
-  var dpr = window.devicePixelRatio || 1;
+  var dpr = opts.pixel ? 1 / opts.pixel : (window.devicePixelRatio || 1);
   var w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;                                   // verborgen (bijv. een andere tab)
   canvas.width = Math.round(w * dpr);
@@ -29,7 +31,7 @@ export function drawWave(canvas, data, color, opts) {
   ctx.clearRect(0, 0, w, h);
 
   var padX = 12, padY = 10, mid = h / 2, amp = mid - padY;
-  var cols = Math.max(2, Math.round((w - padX * 2) * dpr / 2));   // een punt per 2 schermpixels
+  var cols = Math.max(2, Math.round((w - padX * 2) * dpr / (opts.pixel ? 1 : 2)));   // een punt per 2 schermpixels (of per LCD-pixel)
   var step = (w - padX * 2) / (cols - 1);
 
   function trace(values, minAmp) {
@@ -62,4 +64,13 @@ export function drawWave(canvas, data, color, opts) {
   ctx.globalAlpha = 0.25;
   ctx.fillRect(padX, mid - 0.5, w - padX * 2, 1);
   ctx.globalAlpha = 1;
+
+  if (opts.pixel) hardEdges(ctx, canvas.width, canvas.height);
+}
+
+// Maakt van halfdoorzichtige randpixels harde pixels in twee tinten (vol en licht), zoals een LCD.
+function hardEdges(ctx, w, h) {
+  var img = ctx.getImageData(0, 0, w, h), d = img.data;
+  for (var i = 3; i < d.length; i += 4) d[i] = d[i] >= 170 ? 255 : d[i] >= 40 ? 80 : 0;
+  ctx.putImageData(img, 0, 0);
 }

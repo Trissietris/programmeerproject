@@ -1,17 +1,53 @@
-/* Herbruikbare onderdelen: knoppen en kaarten. */
+/* Herbruikbare onderdelen: knoppen, groepskaders, witte vlakken, LCD-schermpjes en berichticoontjes. */
 
-/* Knoppen */
-.btn {
-  background: var(--ink); color: #fff; border-radius: 999px;
-  padding: 8px 18px; font-weight: 500; font-size: .9375rem;
+/* Knoppen met een 3D-rand */
+.btn, .btn-outline {
+  display: inline-block; min-width: 75px; padding: 4px 12px; border: 0; border-radius: 0;
+  background: var(--face); box-shadow: var(--raised); color: var(--ink) !important;
+  font: inherit; text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.btn.solid { background: var(--accent); color: #fff; border: 0; cursor: pointer; font: inherit; font-weight: 700; padding: 12px 22px; border-radius: 999px; }
-.btn.solid:disabled { opacity: .5; cursor: wait; }
-.btn-outline { display: inline-block; padding: 10px 20px; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s; }
-.btn-outline:hover, .btn-outline:focus-visible { background: var(--accent); color: #fff; }
-.link-btn { font: inherit; font-size: .9375rem; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; }
+.btn:active, .btn-outline:active { box-shadow: var(--pressed); padding: 5px 11px 3px 13px; }
+.btn:focus-visible, .btn-outline:focus-visible { outline: 1px dotted var(--ink); outline-offset: -5px; }
+.btn.solid { font-weight: bold; }
+.btn.solid:disabled { color: var(--shade) !important; text-shadow: 1px 1px var(--hilite); cursor: wait; }
+.link-btn { font: inherit; color: var(--link); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; }
 
-/* Kaart met kop en uitleg */
-.card { margin: 0 0 32px; padding: 20px 22px 18px; border: 1px solid var(--line); border-radius: var(--radius); }
-.card h3 { font-size: 1.125rem; letter-spacing: -0.01em; margin: 0 0 4px; }
-.card p { margin: 0 0 14px; color: var(--muted); font-size: .9375rem; max-width: 64ch; }
+/* Groepskader: dunne gegroefde rand met de titel erin */
+.group { position: relative; margin: 18px 0 14px; padding: 14px 12px 12px; border: 1px solid var(--shade); box-shadow: 1px 1px 0 var(--hilite), inset 1px 1px 0 var(--hilite); }
+.group-title {
+  position: absolute; top: -8px; left: 8px; margin: 0; padding: 0 4px;
+  background: var(--face); font-family: var(--font); font-size: 12px; font-weight: normal; line-height: 15px; color: var(--navy);
+}
+.group > p { margin: 0 0 10px; color: var(--muted); max-width: 80ch; }
+
+/* Wit, verzonken vlak (lijsten, grafieken) */
+.well { padding: 4px; background: var(--panel); box-shadow: var(--sunken); }
+
+/* LCD-schermpjes voor de meetwaarden */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 2px 8px; margin: 0; }
+.metric { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 2px; min-width: 0; }   /* subgrid: alle LCD's op één lijn */
+.metric-label { align-self: end; padding-top: 4px; color: var(--ink); line-height: 1.25; }
+.metric-value {
+  padding: 2px 6px 0; background: var(--lcd); box-shadow: var(--sunken); color: var(--lcd-ink);
+  font-family: var(--lcd-font); font-size: 21px; letter-spacing: -0.5px; line-height: 1.3; white-space: nowrap; overflow: hidden;
+}
+.metric-value small { font-size: 12px; margin-left: 3px; letter-spacing: 0; }
+.metric-hint { color: var(--muted); font-size: 11px; line-height: 1.3; }
+
+/* Berichticoontjes, zoals in een Windows-berichtvenster */
+.icon {
+  flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px;
+  font-family: Arial, var(--font); font-size: 11px; font-weight: bold; line-height: 1; color: #fff;
+  border-radius: 50%; background: var(--ok); box-shadow: inset -1px -1px rgba(0, 0, 0, .35);
+}
+.icon::before { content: "✓"; }
+.icon.info { background: var(--accent); }
+.icon.info::before { content: "i"; font-family: Georgia, serif; font-style: italic; }
+.icon.crit { background: var(--crit); }
+.icon.crit::before { content: "×"; font-size: 14px; }
+.icon.warn { border-radius: 0; background: none; box-shadow: none; color: var(--ink); width: 18px; }
+.icon.warn::before { content: "!"; display: grid; place-items: end center; width: 18px; height: 16px; padding-bottom: 1px; background: #ffd21f; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.icon.big { width: 32px; height: 32px; font-size: 20px; }
+.icon.big.crit::before { font-size: 26px; }
+.icon.big.warn { width: 34px; }
+.icon.big.warn::before { width: 34px; height: 30px; font-size: 18px; padding-bottom: 2px; }

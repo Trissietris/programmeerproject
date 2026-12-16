@@ -14,7 +14,7 @@ export function setup(canvas) {
   var ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = '12px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif');
+  ctx.font = '11px ' + (cssColor('--font') || 'sans-serif');
   return { ctx: ctx, w: w, h: h };
 }
 
@@ -46,11 +46,18 @@ export function axes(c, o) {
 export function line(ctx, pts, color, fill, baseY) {
   ctx.beginPath();
   pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
-  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.stroke();
   if (fill) {
     ctx.lineTo(pts[pts.length - 1][0], baseY); ctx.lineTo(pts[0][0], baseY); ctx.closePath();
     ctx.globalAlpha = 0.14; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
   }
+}
+
+// Tekst met een vlakje erachter, zodat lijnen er niet doorheen lopen
+export function label(ctx, text, x, y, color) {
+  var w = ctx.measureText(text).width, left = ctx.textAlign === 'right' ? x - w : ctx.textAlign === 'center' ? x - w / 2 : x;
+  ctx.fillStyle = cssColor('--panel'); ctx.fillRect(left - 3, y - 8, w + 6, 16);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
 }
 
 export function timeAxis(duration) {

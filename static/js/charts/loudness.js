@@ -1,6 +1,6 @@
 // Loudness over de tijd (short-term LUFS)
 import { cssColor } from '../shared/colors.js';
-import { MARGIN, axes, line, setup, timeAxis } from './canvas.js';
+import { MARGIN, axes, label, line, setup, timeAxis } from './canvas.js';
 
 export function drawLoudness(canvas, d) {
   var c = setup(canvas); if (!c || !d.loudness.values.length) return;
@@ -14,6 +14,6 @@ export function drawLoudness(canvas, d) {
   var y = a.Y(d.lufs);
   c.ctx.setLineDash([5, 4]); c.ctx.strokeStyle = cssColor('--muted'); c.ctx.lineWidth = 1;
   c.ctx.beginPath(); c.ctx.moveTo(MARGIN.l, y); c.ctx.lineTo(c.w - MARGIN.r, y); c.ctx.stroke(); c.ctx.setLineDash([]);
-  c.ctx.fillStyle = cssColor('--muted'); c.ctx.textAlign = 'right'; c.ctx.textBaseline = 'bottom';
-  c.ctx.fillText('gemiddeld ' + d.lufs.toFixed(1) + ' LUFS', c.w - MARGIN.r - 4, y - 3);
+  c.ctx.textAlign = 'right'; c.ctx.textBaseline = 'middle';
+  label(c.ctx, 'gemiddeld ' + d.lufs.toFixed(1) + ' LUFS', c.w - MARGIN.r - 6, y - 10, cssColor('--muted'));
 }

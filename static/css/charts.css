@@ -1,6 +1,16 @@
-/* Resultatenpagina, tab Grafieken en stats. */
+/* Resultatenpagina, tab Grafieken en stats. Grafieken in rijen naast elkaar op een breed scherm. */
+
+.chart-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 0 14px; }
+.chart-row.thirds { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.chart-row .group { display: flex; flex-direction: column; }
+.chart-row .group > p { flex: 1; }          /* grafieken in een rij op dezelfde hoogte */
 
 .chart { display: block; width: 100%; height: 220px; }
-.chart.tall { height: 340px; }
-.chart.short { height: 140px; }
-.chart.square { width: 100%; max-width: 320px; height: 320px; margin: 0 auto; }
+.chart.tall { height: 420px; }
+.chart.square { width: 100%; max-width: 280px; height: 280px; margin: 0 auto; }
+.chart-row.thirds .chart { height: 240px; }
+.chart-row.thirds .chart.square { max-width: 240px; }
+
+@media (max-width: 560px) {
+  .chart.tall { height: 300px; }
+}

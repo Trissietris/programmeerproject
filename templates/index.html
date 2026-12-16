@@ -5,7 +5,6 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/upload.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
 {% endblock %}
-{% block footer_extra %} · <a href="{{ url_for('calibrate') }}">Eigen referenties instellen (optioneel)</a>{% endblock %}
 {% block content %}
     <h1>Upload je track, krijg tips voor je mix.</h1>
     <p class="lead">Handig als je net begint met producen. Je hoort wat er goed gaat en wat je nog kunt verbeteren, in gewone taal.</p>
@@ -15,7 +14,7 @@
     <form id="form" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data">
       <fieldset class="genres">
         <legend><span class="step-nr">1</span> Welk genre maak je?</legend>
-        <div class="genre-grid">
+        <div class="genre-grid well">
           {% for g in genres %}
           <label class="genre">
             <input type="radio" name="genre" value="{{ g.id }}" data-name="{{ g.name }}" data-own="{{ 'true' if g.id in custom_genres else 'false' }}" required{% if selected == g.id %} checked{% endif %}>
@@ -26,40 +25,30 @@
           </label>
           {% endfor %}
         </div>
+
+        <aside class="optional-ref" id="opt-ref" aria-label="Optioneel: eigen referentietracks">
+          <span class="icon info" aria-hidden="true"></span>
+          <div class="optional-ref-text">
+            <strong id="opt-title">Vergelijk met je eigen referentietracks</strong> <span class="optional-tag">(optioneel)</span>
+            <span id="opt-desc">Standaard vergelijk ik je track met algemene richtwaarden voor het genre. Liever vergelijken met tracks die jij goed vindt klinken? Upload ze één keer, ik onthoud ze voor al je volgende analyses.</span>
+          </div>
+          <a class="btn-outline" id="opt-link" href="{{ url_for('calibrate') }}" data-base="{{ url_for('calibrate') }}">Referenties instellen</a>
+        </aside>
       </fieldset>
 
-      <aside class="optional-ref" id="opt-ref" aria-label="Optioneel: eigen referentietracks">
-        <div class="optional-ref-text">
-          <span class="optional-tag">Optioneel</span>
-          <strong id="opt-title">Vergelijk met je eigen referentietracks</strong>
-          <span id="opt-desc">Standaard vergelijk ik je track met algemene richtwaarden voor het genre. Liever vergelijken met tracks die jij goed vindt klinken? Upload ze één keer, ik onthoud ze voor al je volgende analyses.</span>
-        </div>
-        <a class="btn-outline" id="opt-link" href="{{ url_for('calibrate') }}" data-base="{{ url_for('calibrate') }}">Referenties instellen</a>
-      </aside>
-
-      <div class="upload" id="upload">
-        <p class="upload-title"><span class="step-nr">2</span> Upload je track</p>
+      <fieldset class="upload" id="upload">
+        <legend><span class="step-nr">2</span> Upload je track</legend>
         <label class="drop" id="drop">
-          <canvas id="wave" aria-hidden="true"></canvas>
+          <span class="lcd-screen"><canvas id="wave" aria-hidden="true"></canvas></span>
           <input type="file" name="audio" id="file" accept="audio/*" aria-label="Kies een audiobestand" required>
-          <div class="drop-label">
-            <div><strong id="name">Sleep een audiobestand hierheen</strong><br><span id="hint">WAV, MP3, FLAC of OGG · max. 50 MB</span></div>
-            <span class="btn">Kies bestand</span>
-          </div>
+          <span class="drop-label">
+            <span><strong id="name">Sleep een audiobestand hierheen</strong><br><span id="hint">WAV, MP3, FLAC of OGG · max. 50 MB</span></span>
+            <span class="btn">Bladeren...</span>
+          </span>
         </label>
-      </div>
+      </fieldset>
     </form>
     <p class="loading" id="loading" hidden>Bezig met analyseren, dit duurt een paar seconden…</p>
-
-    <section class="info-block">
-      <h2>Zo werkt het</h2>
-      <ol class="steps">
-        <li><b>Kies je genre</b><span>House, UKG of Speed Garage.</span></li>
-        <li><b>Upload</b><span>Kies een bounce van je track.</span></li>
-        <li><b>Analyse</b><span>We kijken naar volume, headroom, bas en stereo.</span></li>
-        <li><b>Tips</b><span>Je krijgt concrete stappen om je mix te verbeteren.</span></li>
-      </ol>
-    </section>
 {% endblock %}
 {% block scripts %}
 <script type="module" src="{{ url_for('static', filename='js/pages/index.js') }}"></script>
