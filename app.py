@@ -123,11 +123,11 @@ def calibrate_save():
     if genre not in GENRES:
         return calibrate_page(400, error="Kies eerst een genre")
     try:
-        bpm, bands, n = parse_reference_form(request.form)
+        bpm, bands, n, extras = parse_reference_form(request.form)
     except ValueError:
         return calibrate_page(400, error=INVALID_VALUES_MESSAGE, selected=genre)
 
-    custom = with_reference(user_references(), genre, bpm, bands, n)
+    custom = with_reference(user_references(), genre, bpm, bands, n, extras)
     return store_references(redirect(url_for("calibrate", saved=genre)), custom)
 
 

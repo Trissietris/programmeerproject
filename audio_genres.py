@@ -15,6 +15,8 @@ GENRE_NAMES = {g["id"]: g["name"] for g in GENRE_INFO}
 # Standaardreferenties per genre, gebruikt zolang een bezoeker geen eigen referenties heeft ingesteld.
 #   "bpm":   (laagste, hoogste) tempo dat bij het genre past
 #   "bands": (laagste, hoogste) energie per band in dB t.o.v. het totaal, gemeten op de luide delen.
+#   "extras" (optioneel): bereiken voor stereobreedte, loudness range, loudness en PLR (zie EXTRAS in
+#            audio_references.py). Zonder extras gebruiken die tips hun vaste grenzen.
 # LET OP: dit zijn startwaarden op basis van richtlijnen voor clubmuziek. Stel ze als eigenaar van de site
 # beter af met audio_calibrate.py op een map met goede referentietracks.
 DEFAULT_REFERENCES = {

@@ -1,5 +1,9 @@
-"""Loudness, dynamiek en loudness-verloop."""
-from .common import tip
+"""Loudness, dynamiek en loudness-verloop.
+
+Met eigen referenties (zie EXTRAS in audio_references.py) vergelijken loudness en dynamiek een master met je
+referentietracks, en het loudness-verloop altijd. Extreme waarden blijven vaste waarschuwingen.
+"""
+from .common import ref_range, tip
 
 
 def check_loudness(ctx):
@@ -25,11 +29,24 @@ def check_loudness(ctx):
                 f"Je hele track meet {lufs:.1f} LUFS en de luide delen {drop:.1f} LUFS. Dat laat een masteringstap ruimte om te werken."))
     else:
         stream = max(0, lufs + 14)
+        ref = ref_range(ctx, "lufs")
         if lufs > -5:
             tips.append(tip(
                 "warn", "Loudness", "Master is extreem luid",
                 f"Je track meet {lufs:.1f} LUFS. Boven -5 LUFS is er vrijwel geen dynamiek meer over en pakt de limiter je kicks weg.",
                 "Zet je limiter zachter. Een clubmaster zit meestal rond -9 tot -6 LUFS."))
+        elif ref and not ref[0] <= lufs <= ref[1]:
+            luider = lufs > ref[1]
+            tips.append(tip(
+                "info", "Loudness", f"Master is {'luider' if luider else 'zachter'} dan je referenties",
+                f"Je track meet {lufs:.1f} LUFS. Je referentietracks zitten tussen {ref[0]:g} en {ref[1]:g} LUFS.",
+                "Zet je limiter wat zachter tot je binnen het bereik van je referenties komt; dan houdt je kick meer klap."
+                if luider else
+                "Verhoog de input van je limiter tot je in het bereik van je referenties komt, zonder dat de kick wegvalt."))
+        elif ref:
+            tips.append(tip(
+                "good", "Loudness", "Loudness past bij je referenties",
+                f"Je track meet {lufs:.1f} LUFS, net als je referentietracks ({ref[0]:g} tot {ref[1]:g} LUFS)."))
         elif lufs < -16:
             tips.append(tip(
                 "info", "Loudness", "Master is zacht",
@@ -50,7 +67,25 @@ def check_dynamics(ctx):
     tips = []
     plr = r["plr_drop"]
     plr_crit, plr_warn = (6, 8) if kind == "mix" else (0, 5)
-    if plr < plr_crit:
+    ref = ref_range(ctx, "plr")         # alleen bij een master met eigen referenties
+    if ref and plr_crit <= plr < ref[0]:
+        tips.append(tip(
+            "warn", "Dynamiek", "Minder dynamiek dan je referenties",
+            f"In de luide delen zit {plr:.1f} dB tussen piek en gemiddeld volume (PLR). Bij je referentietracks is dat "
+            f"{ref[0]:g} tot {ref[1]:g} dB: jouw master is platter gedrukt.",
+            "Zet je limiter of mastercompressor wat zachter, zodat de pieken van je kick weer boven de rest uitkomen."))
+    elif ref and plr > ref[1]:
+        tips.append(tip(
+            "info", "Dynamiek", "Meer dynamiek dan je referenties",
+            f"In de luide delen zit {plr:.1f} dB tussen piek en gemiddeld volume (PLR). Bij je referentietracks is dat "
+            f"{ref[0]:g} tot {ref[1]:g} dB. Je master is dus minder compact dan je voorbeelden; dat is geen fout.",
+            "Wil je dichter bij je referenties komen, laat de limiter dan iets meer werken of gebruik wat bus-compressie."))
+    elif ref and plr >= plr_crit:
+        tips.append(tip(
+            "good", "Dynamiek", "Dynamiek past bij je referenties",
+            f"Het verschil tussen piek en gemiddeld volume in de luide delen is {plr:.1f} dB (PLR), "
+            f"net als bij je referentietracks ({ref[0]:g} tot {ref[1]:g} dB)."))
+    elif plr < plr_crit:
         tips.append(tip(
             "crit", "Dynamiek", "Je mix is flink samengedrukt",
             f"In de luide delen zit maar {plr:.1f} dB tussen piek en gemiddeld volume (PLR). Dat is zo laag dat kicks en snares geen klap meer hebben "
@@ -73,7 +108,22 @@ def check_loudness_range(ctx):
     r = ctx.r
     tips = []
     lra = r.get("lra")
-    if lra is not None:
+    ref = ref_range(ctx, "lra")         # loudness range van je referentietracks, als je die hebt ingesteld
+    if lra is not None and ref:
+        if not ref[0] <= lra <= ref[1]:
+            meer = lra > ref[1]
+            tips.append(tip(
+                "info", "Arrangement", f"{'Meer' if meer else 'Minder'} loudness-verloop dan je referenties",
+                f"Je loudness range is {lra:.1f} LU, bij je referentietracks is dat {ref[0]:g} tot {ref[1]:g} LU. "
+                + ("Het verschil tussen rustige en luide delen is bij jou groter." if meer else
+                   "Je drops, opbouw en breakdowns liggen bij jou dichter bij elkaar."),
+                "Controleer of je intro, outro en breakdowns niet veel zachter zijn dan de drops." if meer else
+                "Maak je breakdown zachter of dunner en laat de drop echt harder binnenkomen."))
+        else:
+            tips.append(tip(
+                "good", "Arrangement", "Loudness-verloop past bij je referenties",
+                f"Je loudness range is {lra:.1f} LU, net als bij je referentietracks ({ref[0]:g} tot {ref[1]:g} LU)."))
+    elif lra is not None:
         if lra < 2:
             tips.append(tip(
                 "info", "Arrangement", "Weinig loudness-verloop",

@@ -18,7 +18,7 @@ from audio_analysis import analyse
 from audio_genres import BAND_LABELS, BAND_SHORT, GENRE_NAMES, GENRES
 from audio_jobs import Busy, analysis_slot
 from audio_loader import ALLOWED, check_extension, file_extension, file_too_big, prepared_audio
-from audio_references import get_reference, propose_reference
+from audio_references import EXTRAS, get_reference, propose_reference
 
 MIN_REF_TRACKS = 3
 MAX_REF_TRACKS = 10
@@ -35,9 +35,9 @@ class CalibrationError(Exception):
 
 
 def analyse_uploads(uploads):
-    """Analyseer geüploade referentietracks (licht: alleen frequentiebalans en tempo).
+    """Analyseer geüploade referentietracks (licht: frequentiebalans, tempo en de extra metingen uit EXTRAS).
 
-    Geeft (rows, skipped). rows: lijst met {"name", "balance", "bpm"}. skipped: lijst met (naam, reden).
+    Geeft (rows, skipped). rows: lijst met {"name", "balance", "bpm", "extras"}. skipped: lijst met (naam, reden).
     Geeft CalibrationError bij te weinig of te veel tracks, en audio_jobs.Busy als de server vol zit.
     """
     if len(uploads) < MIN_REF_TRACKS:
@@ -61,7 +61,7 @@ def analyse_uploads(uploads):
             log.exception("Kalibratie: analyse mislukt voor %s", upload.filename)
             skipped.append((upload.filename, "Kon het bestand niet lezen"))
             continue
-        rows.append({"name": upload.filename, "balance": r["balance"], "bpm": r["bpm"]})
+        rows.append({"name": upload.filename, "balance": r["balance"], "bpm": r["bpm"], "extras": measured_extras(r)})
 
     if len(rows) < MIN_REF_TRACKS:
         detail = "; ".join(f"{name}: {why}" for name, why in skipped)
@@ -69,16 +69,24 @@ def analyse_uploads(uploads):
     return rows, skipped
 
 
+def measured_extras(r):
+    """De extra metingen van een referentietrack als {extra-key: waarde}; None = niet te meten (bijv. mono)."""
+    return {e["key"]: r.get(e["measure"]) for e in EXTRAS}
+
+
 def build_review(rows, skipped, genre, custom_references=None):
     """Alles voor de pagina waar de bezoeker het voorstel controleert (calibrate_review.html)."""
     bpms = [row["bpm"] for row in rows if row["bpm"]]
+    measured = {e["key"]: [row["extras"][e["key"]] for row in rows] for e in EXTRAS}
+    proposal = propose_reference([row["balance"] for row in rows], bpms, genre, measured)
     return {
         "genre": genre,
         "genre_name": GENRE_NAMES[genre],
         "bands": [{"key": key, "short": BAND_SHORT[key]} for key, _ in BAND_LABELS],
         "rows": rows,
         "skipped": skipped,
-        "proposal": propose_reference([row["balance"] for row in rows], bpms, genre),
+        "proposal": proposal,
+        "extras": [e for e in EXTRAS if e["key"] in proposal["extras"]],   # alleen wat we konden meten
         "current": get_reference(genre, custom_references),
         "bpm_spread": (max(bpms) - min(bpms)) if bpms else 0,
         "few": len(rows) < 5,
@@ -88,7 +96,9 @@ def build_review(rows, skipped, genre, custom_references=None):
 def parse_reference_form(form):
     """Lees en controleer de waarden die de bezoeker heeft ingevuld.
 
-    Geeft (bpm, bands, n): bpm is (laag, hoog), bands is {band: (laag, hoog)}, n het aantal tracks.
+    Geeft (bpm, bands, n, extras): bpm is (laag, hoog), bands is {band: (laag, hoog)}, n het aantal tracks,
+    extras is {extra-key: (laag, hoog)} voor de extra bereiken die zijn ingevuld; laat je
+    beide velden leeg, dan gebruikt die tip weer zijn vaste grens.
     Geeft ValueError als iets ontbreekt of niet klopt.
     """
     try:
@@ -102,25 +112,35 @@ def parse_reference_form(form):
         if not 40 <= bpm[0] < bpm[1] <= 220:
             raise ValueError("bpm")
         n = max(0, min(MAX_REF_TRACKS, int(form.get("n", "0"))))
+        extras = {}
+        for e in EXTRAS:                 # optioneel: leeg (of niet op het formulier) = vaste grens gebruiken
+            if not (form.get(f"{e['key']}_lo") or "").strip() and not (form.get(f"{e['key']}_hi") or "").strip():
+                continue
+            lo, hi = float(form[f"{e['key']}_lo"]), float(form[f"{e['key']}_hi"])
+            low, high = e["limits"]
+            if not low <= lo < hi <= high:
+                raise ValueError(e["key"])
+            extras[e["key"]] = (round(lo, 1), round(hi, 1))
     except KeyError as exc:
         raise ValueError(str(exc)) from exc
-    return bpm, bands, n
+    return bpm, bands, n, extras
 
 
 # --- Gebruik als script ---
 
 def analyse_folder(folder):
-    """Analyseer alle audiobestanden in een map. Geeft (namen, balansen, tempo's)."""
+    """Analyseer alle audiobestanden in een map. Geeft (namen, balansen, tempo's, extra metingen)."""
     files = sorted(f for f in os.listdir(folder) if file_extension(f) in ALLOWED)
-    names, balances, bpms = [], [], []
+    names, balances, bpms, extras = [], [], [], []
     for name in files:
         print(f"Analyseren: {name}")
         r = analyse(os.path.join(folder, name), light=True)
         names.append(name)
         balances.append(r["balance"])
+        extras.append(measured_extras(r))
         if r["bpm"]:
             bpms.append(r["bpm"])
-    return names, balances, bpms
+    return names, balances, bpms, extras
 
 
 def main():
@@ -133,7 +153,7 @@ def main():
         print(f"Onbekend genre '{genre}'. Kies uit: {', '.join(GENRES)}")
         return
 
-    names, balances, bpms = analyse_folder(folder)
+    names, balances, bpms, extras = analyse_folder(folder)
     if not names:
         print("Geen audiobestanden gevonden.")
         return
@@ -143,10 +163,15 @@ def main():
     for name, balance in zip(names, balances):
         print("  " + "  ".join(f"{balance[key]:9.1f}" for key, _ in BAND_LABELS) + f"   {name}")
 
-    proposal = propose_reference(balances, bpms, genre or "house")
+    measured = {e["key"]: [x[e["key"]] for x in extras] for e in EXTRAS}
+    proposal = propose_reference(balances, bpms, genre or "house", measured)
     bands = ", ".join(f'"{key}": {proposal["bands"][key]}' for key, _ in BAND_LABELS)
+    extra = ", ".join(f'"{key}": {value}' for key, value in proposal["extras"].items())
     print(f"\nVoorstel{' voor ' + genre if genre else ''} (laagste en hoogste waarde plus een marge):\n")
-    print(f'    "{genre or "genre"}": {{\n        "bpm": {proposal["bpm"]},\n        "bands": {{{bands}}},\n    }},')
+    print(f'    "{genre or "genre"}": {{\n        "bpm": {proposal["bpm"]},\n        "bands": {{{bands}}},')
+    if extra:
+        print(f'        "extras": {{{extra}}},   # optioneel: stereobreedte, loudness range, en voor masters loudness en PLR')
+    print('    },')
 
 
 if __name__ == "__main__":

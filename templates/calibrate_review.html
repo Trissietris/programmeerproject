@@ -39,6 +39,26 @@
       </table>
     </div>
 
+    {% if extras %}
+    <h2 class="section-title">Overige metingen per track</h2>
+    <p class="meta">Hiermee vergelijkt Mixhulp ook je stereobreedte en loudness-verloop met je referenties. Loudness en dynamiek (PLR) tellen alleen mee als je track als master wordt beoordeeld; een mix hoort zachter en dynamischer te zijn.</p>
+    <div class="table-scroll">
+      <table class="ref-table">
+        <thead>
+          <tr><th>Track</th>{% for e in extras %}<th>{{ e.label }} <span class="muted">{{ e.unit }}</span></th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td class="track-name" title="{{ row.name }}">{{ row.name }}</td>
+            {% for e in extras %}{% set v = row.extras[e.key] %}<td>{{ '%.1f'|format(v) if v is not none else '-' }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
     <h2 class="section-title">Voorstel voor het referentiebereik</h2>
     <p class="meta">Het bereik loopt van je laagste tot je hoogste meting, plus een marge. Pas getallen aan als je een track een uitschieter vindt, of als je ruimer of strenger wilt zijn.</p>
     <form action="{{ url_for('calibrate_save') }}" method="post">
@@ -68,6 +88,30 @@
           </tbody>
         </table>
       </div>
+      {% if extras %}
+      <div class="table-scroll extra-table">
+        <table class="ref-table">
+          <thead>
+            <tr><th></th>{% for e in extras %}<th>{{ e.label }} <span class="muted">{{ e.unit }}</span>{% if e.master_only %} <span class="muted">(master)</span>{% endif %}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="track-name">Nu in gebruik</td>
+              {% for e in extras %}{% set c = current.extras.get(e.key) if current.extras else none %}<td class="muted">{{ '%g tot %g'|format(c[0], c[1]) if c else 'vaste grens' }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <td class="track-name">Van</td>
+              {% for e in extras %}<td><input type="number" step="0.5" min="{{ e.limits[0] }}" max="{{ e.limits[1] }}" name="{{ e.key }}_lo" value="{{ '%g'|format(proposal.extras[e.key][0]) }}" aria-label="{{ e.label }} ondergrens"></td>{% endfor %}
+            </tr>
+            <tr>
+              <td class="track-name">Tot</td>
+              {% for e in extras %}<td><input type="number" step="0.5" min="{{ e.limits[0] }}" max="{{ e.limits[1] }}" name="{{ e.key }}_hi" value="{{ '%g'|format(proposal.extras[e.key][1]) }}" aria-label="{{ e.label }} bovengrens"></td>{% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Maak je beide velden van een meting leeg, dan gebruikt Mixhulp daarvoor weer de vaste grens.</p>
+      {% endif %}
       <p class="note">Wordt bewaard in een cookie in jouw browser, zodat je het niet opnieuw hoeft te doen. Het staat nergens op de server en andere bezoekers merken er niets van.</p>
       <div class="actions">
         <button type="submit" class="btn solid">Opslaan voor {{ genre_name }}</button>

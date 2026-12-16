@@ -1,11 +1,12 @@
 """Stereobeeld en mono-compatibiliteit."""
-from .common import tip
+from .common import ref_range, tip
 
 
 def check_stereo(ctx):
     """Stereobeeld, mono-compatibiliteit en links/rechts-balans."""
     r = ctx.r
     tips = []
+    ref = ref_range(ctx, "width")       # breedte van je referentietracks, als je die hebt ingesteld
     if not r["stereo"]:
         tips.append(tip(
             "warn", "Stereo", "Je bestand is mono",
@@ -29,6 +30,20 @@ def check_stereo(ctx):
                 "warn", "Stereo", "Stereobeeld is erg breed",
                 f"Het zijsignaal is slechts {abs(width):.1f} dB zachter dan het middensignaal. Dat is breed: er blijft weinig 'centrum' over.",
                 "Houd kick, bas, snare en lead-vocal in het midden en spreid alleen pads, hats en effecten."))
+        elif width is not None and ref and not ref[0] <= width <= ref[1]:
+            breder = width > ref[1]
+            tips.append(tip(
+                "info", "Stereo", f"Stereobeeld is {'breder' if breder else 'smaller'} dan je referenties",
+                f"Het zijsignaal ligt {abs(width):.1f} dB onder het middensignaal. Bij je referentietracks is dat "
+                f"{abs(ref[1]):g} tot {abs(ref[0]):g} dB. Je mix klinkt daardoor {'breder' if breder else 'smaller'} dan je voorbeelden.",
+                "Maak pads, hats en effecten wat smaller met minder panning of breedte-effecten, en houd kick en bas in het midden."
+                if breder else
+                "Maak pads, hats en percussie wat breder met panning of een stereo-width-plugin, en laat de bas in het midden."))
+        elif width is not None and ref:
+            tips.append(tip(
+                "good", "Stereo", "Stereobeeld past bij je referenties",
+                f"Het zijsignaal ligt {abs(width):.1f} dB onder het midden, net als bij je referentietracks "
+                f"({abs(ref[1]):g} tot {abs(ref[0]):g} dB). Je verliest {abs(loss):.1f} dB bij optellen tot mono."))
         elif width is not None and width < -18:
             tips.append(tip(
                 "info", "Stereo", "Stereobeeld is smal",

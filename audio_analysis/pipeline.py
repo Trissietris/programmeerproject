@@ -35,8 +35,8 @@ def load_audio(path):
 def analyse(path, light=False):
     """Analyseer een audiobestand.
 
-    light=True doet alleen wat nodig is voor referentietracks (frequentiebalans en tempo) en is ruim twee
-    keer zo snel. De rest van de sleutels ontbreekt dan in het resultaat.
+    light=True doet alleen wat nodig is voor referentietracks (frequentiebalans, tempo, loudness, dynamiek,
+    loudness range en stereobreedte) en is een stuk sneller. De rest van de sleutels ontbreekt dan in het resultaat.
     """
     y, sr, total_s = load_audio(path)
     stereo = y.shape[0] > 1
@@ -55,7 +55,15 @@ def analyse(path, light=False):
     if light:
         f, psd = mask_psd(y, mask, sr)
         mono22 = librosa.resample(y.mean(axis=0), orig_sr=sr, target_sr=ANALYSIS_SR)
-        return {"balance": band_balance(f, psd), "bpm": tempo_bpm(mono22), "lufs": lufs}
+        width = stereo_extras(y, mask)[0] if stereo else None
+        return {
+            "balance": band_balance(f, psd),
+            "bpm": tempo_bpm(mono22),
+            "lufs": lufs,
+            "plr_drop": true_peak_db(y, sr) - lufs_drop,
+            "lra": loudness_range(values),
+            "width_db": width,
+        }
 
     # Pieken en dynamiek
     tp = true_peak_db(y, sr)
