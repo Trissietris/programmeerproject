@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Mixhulp{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+{% block styles %}{% endblock %}
+</head>
+<body>
+<div class="wrap">
+  <main>
+{% block content %}{% endblock %}
+  </main>
+  <footer>Mixhulp · een hulpmiddel voor beginnende producers{% block footer_extra %}{% endblock %}</footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

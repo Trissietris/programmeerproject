@@ -1,0 +1,30 @@
+/* Voorpagina: de dropzone met de golfvorm. */
+
+/* Upload pas actief na een genrekeuze */
+.upload { transition: opacity .2s; }
+.upload.locked { opacity: .45; }
+.upload.locked .drop, .upload.locked .drop input { cursor: not-allowed; }
+.upload.locked .drop:hover { border-color: var(--line); background: var(--bg); }
+
+/* Dropzone */
+.drop {
+  position: relative;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.drop-label {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--line);
+  font-size: .9375rem;
+}
+.drop-label strong { font-weight: 500; }
+.drop-label span { color: var(--muted); }
+.drop-label .btn { color: #fff; }

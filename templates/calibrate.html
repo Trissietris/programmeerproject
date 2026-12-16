@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Referenties instellen – Mixhulp</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-<div class="wrap">
-  <main>
+{% extends "base.html" %}
+{% block title %}Referenties instellen – Mixhulp{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/genre-picker.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/calibrate.css') }}">
+{% endblock %}
+{% block content %}
     <a class="back" href="{{ url_for('index') }}">← Terug</a>
     <h1 class="h1-small">Referenties instellen</h1>
     <p class="lead">Dit is helemaal optioneel. Mixhulp vergelijkt je track standaard met wat normaal is voor een genre. Wil je liever vergelijken met tracks die jij goed vindt klinken? Upload ze hier één keer en Mixhulp onthoudt ze voor al je volgende analyses.</p>
@@ -21,7 +14,7 @@
     {% if saved %}<p class="success" role="status">Opgeslagen. Nieuwe analyses van dit genre gebruiken nu jouw referenties.</p>{% endif %}
     {% if reset %}<p class="success" role="status">Teruggezet naar de standaardwaarden.</p>{% endif %}
 
-    <section class="chart-card">
+    <section class="card">
       <h3>Jouw referenties</h3>
       <ul class="status-list">
         {% for g in genres %}
@@ -74,19 +67,7 @@
       <button type="submit" class="btn solid" id="go">Analyseer referenties</button>
       <p class="loading" id="loading" hidden>Bezig met analyseren. Dit duurt een paar seconden per track, even geduld…</p>
     </form>
-  </main>
-  <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
-</div>
-<script>
-  var input = document.getElementById('files');
-  input.addEventListener('change', function () {
-    var n = input.files.length;
-    document.getElementById('files-label').textContent = n ? n + (n === 1 ? ' bestand gekozen' : ' bestanden gekozen') : 'Kies meerdere bestanden';
-  });
-  document.getElementById('form').addEventListener('submit', function () {
-    document.getElementById('go').disabled = true;
-    document.getElementById('loading').hidden = false;
-  });
-</script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/pages/calibrate.js') }}"></script>
+{% endblock %}

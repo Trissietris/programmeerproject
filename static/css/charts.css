@@ -1,0 +1,6 @@
+/* Resultatenpagina, tab Grafieken en stats. */
+
+.chart { display: block; width: 100%; height: 220px; }
+.chart.tall { height: 340px; }
+.chart.short { height: 140px; }
+.chart.square { width: 100%; max-width: 320px; height: 320px; margin: 0 auto; }

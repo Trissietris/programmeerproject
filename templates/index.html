@@ -1,17 +1,12 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mixhulp - tips voor je mix</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-<div class="wrap">
-  <main>
+{% extends "base.html" %}
+{% block title %}Mixhulp - tips voor je mix{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/genre-picker.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/upload.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+{% block footer_extra %} · <a href="{{ url_for('calibrate') }}">Eigen referenties instellen (optioneel)</a>{% endblock %}
+{% block content %}
     <h1>Upload je track, krijg tips voor je mix.</h1>
     <p class="lead">Handig als je net begint met producen. Je hoort wat er goed gaat en wat je nog kunt verbeteren, in gewone taal.</p>
 
@@ -23,7 +18,7 @@
         <div class="genre-grid">
           {% for g in genres %}
           <label class="genre">
-            <input type="radio" name="genre" value="{{ g.id }}" required{% if selected == g.id %} checked{% endif %}>
+            <input type="radio" name="genre" value="{{ g.id }}" data-name="{{ g.name }}" data-own="{{ 'true' if g.id in custom_genres else 'false' }}" required{% if selected == g.id %} checked{% endif %}>
             <span class="genre-card">
               <strong>{{ g.name }}{% if g.id in custom_genres %} <em class="own-ref" title="Je gebruikt je eigen referenties voor dit genre">eigen referentie</em>{% endif %}</strong>
               <span>{{ g.desc }}</span>
@@ -39,7 +34,7 @@
           <strong id="opt-title">Vergelijk met je eigen referentietracks</strong>
           <span id="opt-desc">Standaard vergelijk ik je track met algemene richtwaarden voor het genre. Liever vergelijken met tracks die jij goed vindt klinken? Upload ze één keer, ik onthoud ze voor al je volgende analyses.</span>
         </div>
-        <a class="btn-outline" id="opt-link" href="{{ url_for('calibrate') }}">Referenties instellen</a>
+        <a class="btn-outline" id="opt-link" href="{{ url_for('calibrate') }}" data-base="{{ url_for('calibrate') }}">Referenties instellen</a>
       </aside>
 
       <div class="upload" id="upload">
@@ -56,7 +51,7 @@
     </form>
     <p class="loading" id="loading" hidden>Bezig met analyseren, dit duurt een paar seconden…</p>
 
-    <section class="how">
+    <section class="info-block">
       <h2>Zo werkt het</h2>
       <ol class="steps">
         <li><b>Kies je genre</b><span>House, UKG of Speed Garage.</span></li>
@@ -65,87 +60,7 @@
         <li><b>Tips</b><span>Je krijgt concrete stappen om je mix te verbeteren.</span></li>
       </ol>
     </section>
-  </main>
-  <footer>Mixhulp · een hulpmiddel voor beginnende producers · <a href="{{ url_for('calibrate') }}">Eigen referenties instellen (optioneel)</a></footer>
-</div>
-
-<script src="{{ url_for('static', filename='wave.js') }}"></script>
-<script>
-  var canvas = document.getElementById('wave');
-  var drop = document.getElementById('drop');
-  var input = document.getElementById('file');
-  var upload = document.getElementById('upload');
-  var hint = document.getElementById('hint');
-  var genres = document.querySelectorAll('input[name="genre"]');
-  var customGenres = {{ custom_genres|tojson }};
-  var genreNames = {{ genres|map(attribute='name')|list|tojson }};
-  var genreIds = {{ genres|map(attribute='id')|list|tojson }};
-
-  var idle = idleWave(600);
-  function render() { drawWave(canvas, idle.peaks, cssColor('--wave'), { inner: idle.rms }); }
-  window.addEventListener('resize', render);
-  render();
-
-  function genreChosen() {
-    return Array.prototype.some.call(genres, function (g) { return g.checked; });
-  }
-
-  // Uploaden kan pas na het kiezen van een genre
-  function updateLock() {
-    var open = genreChosen();
-    upload.classList.toggle('locked', !open);
-    input.disabled = !open;
-    hint.textContent = open ? 'WAV, MP3, FLAC of OGG · max. 50 MB' : 'Kies eerst een genre hierboven';
-  }
-  // Het optionele blok past zich aan het gekozen genre aan
-  var optTitle = document.getElementById('opt-title');
-  var optDesc = document.getElementById('opt-desc');
-  var optLink = document.getElementById('opt-link');
-  var optBox = document.getElementById('opt-ref');
-  var calibrateUrl = {{ url_for('calibrate')|tojson }};
-  function updateOptional() {
-    var picked = Array.prototype.filter.call(genres, function (g) { return g.checked; })[0];
-    if (!picked) return;
-    var name = genreNames[genreIds.indexOf(picked.value)];
-    var own = customGenres.indexOf(picked.value) !== -1;
-    optBox.classList.toggle('active', own);
-    optLink.href = calibrateUrl + '?genre=' + encodeURIComponent(picked.value);
-    if (own) {
-      optTitle.textContent = 'Je gebruikt je eigen referenties voor ' + name;
-      optDesc.textContent = 'Je track wordt vergeleken met de tracks die je eerder hebt ingesteld. Je kunt ze aanpassen of terugzetten naar de standaardwaarden.';
-      optLink.textContent = 'Aanpassen';
-    } else {
-      optTitle.textContent = 'Vergelijk met je eigen ' + name + '-referenties';
-      optDesc.textContent = 'Standaard vergelijk ik je track met algemene richtwaarden voor ' + name + '. Liever vergelijken met tracks die jij goed vindt klinken? Upload ze één keer, ik onthoud ze voor al je volgende analyses.';
-      optLink.textContent = 'Referenties instellen';
-    }
-  }
-  genres.forEach(function (g) { g.addEventListener('change', function () { updateLock(); updateOptional(); }); });
-  updateLock();
-  updateOptional();
-
-  function send() {
-    if (!genreChosen() || !input.files.length) return;
-    document.getElementById('name').textContent = input.files[0].name;
-    document.getElementById('loading').hidden = false;
-    document.getElementById('form').submit();
-  }
-
-  input.addEventListener('change', send);
-  ['dragenter', 'dragover'].forEach(function (e) {
-    drop.addEventListener(e, function (ev) {
-      ev.preventDefault();
-      if (genreChosen()) drop.classList.add('over');
-    });
-  });
-  ['dragleave', 'drop'].forEach(function (e) {
-    drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); });
-  });
-  drop.addEventListener('drop', function (ev) {
-    if (!genreChosen()) return;
-    input.files = ev.dataTransfer.files;
-    send();
-  });
-</script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/pages/index.js') }}"></script>
+{% endblock %}

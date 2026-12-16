@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 from contextlib import contextmanager
 
+MAX_FILE_BYTES = 50 * 1024 * 1024  # per bestand
 ALLOWED = {".wav", ".mp3", ".flac", ".ogg", ".m4a"}
 NEEDS_CONVERT = {".m4a"}  # soundfile kan deze niet lezen, ffmpeg zet ze om naar wav
 
@@ -28,6 +29,19 @@ def check_extension(ext):
     if ext in NEEDS_CONVERT and not find_ffmpeg():
         return "M4A heeft ffmpeg nodig. Voer 'pip install imageio-ffmpeg' uit of upload een WAV, FLAC of MP3."
     return None
+
+
+def file_extension(filename):
+    """De extensie in kleine letters, bijv. ".wav"."""
+    return os.path.splitext(filename)[1].lower()
+
+
+def file_too_big(upload):
+    """Is dit geüploade bestand groter dan MAX_FILE_BYTES?"""
+    upload.stream.seek(0, os.SEEK_END)
+    size = upload.stream.tell()
+    upload.stream.seek(0)
+    return size > MAX_FILE_BYTES
 
 
 def convert_to_wav(src):

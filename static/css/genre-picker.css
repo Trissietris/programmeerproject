@@ -1,0 +1,29 @@
+/* Stap 1 en 2: genre kiezen (voorpagina en referenties instellen). */
+
+.genres { border: 0; padding: 0; margin: 0 0 32px; min-width: 0; }
+.genres legend, .upload-title { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 14px; padding: 0; }
+.upload-title { margin-bottom: 14px; }
+.step-nr {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 8px;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  font-size: .875rem; font-weight: 700; vertical-align: 1px;
+}
+
+/* Kaarten */
+.genre-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.genre { position: relative; display: block; cursor: pointer; }
+.genre input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.genre-card {
+  display: grid; gap: 4px; height: 100%; padding: 16px 18px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.genre-card strong { font-size: 1.0625rem; font-weight: 700; }
+.genre-card span { color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.genre:hover .genre-card { border-color: var(--accent); }
+.genre input:checked + .genre-card { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+.genre input:checked + .genre-card strong { color: var(--accent); }
+.genre input:focus-visible + .genre-card { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Label "eigen referentie" op een genrekaart */
+.own-ref { font-style: normal; font-size: .6875rem; font-weight: 700; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: #fff; vertical-align: 2px; }

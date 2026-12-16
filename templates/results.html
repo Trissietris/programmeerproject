@@ -1,17 +1,10 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Je tips – Mixhulp</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-<div class="wrap">
-  <main>
+{% extends "base.html" %}
+{% block title %}Je tips – Mixhulp{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
+{% endblock %}
+{% block content %}
     <a class="back" href="{{ url_for('index') }}">← Nieuwe track</a>
     <h1 class="h1-small">Analyse van je track</h1>
     <p class="meta">{{ filename }} · {{ duration }} · {{ genre_name }}</p>
@@ -80,7 +73,7 @@
     </ul>
     {% endfor %}
 
-    <section class="how">
+    <section class="info-block">
       <h2>Frequentiebalans</h2>
       <p class="meta">Energie per band in dB ten opzichte van het totaal, gemeten op de luide delen van je track. Het gearceerde vlak is het referentiebereik voor {{ genre_name }}.
       {% if reference.custom %}Dat bereik is afgesteld op jouw {{ reference.n }} referentietracks.{% else %}Dit zijn algemene richtwaarden; <a href="{{ url_for('calibrate') }}">vergelijk liever met je eigen referentietracks</a>.{% endif %}</p>
@@ -112,39 +105,39 @@
         {% endfor %}
       </section>
 
-      <section class="chart-card">
+      <section class="card">
         <h3>Spectrogram</h3>
         <p>Tijd loopt van links naar rechts, laag naar hoog van onder naar boven. Hoe lichter de kleur, hoe meer energie. Je ziet je kick als lichte streepjes onderin, hats bovenin en breakdowns als gaten.</p>
         <canvas id="c-spectro" class="chart tall" role="img" aria-label="Spectrogram van je track"></canvas>
       </section>
 
-      <section class="chart-card">
+      <section class="card">
         <h3>Loudness over de tijd</h3>
         <p>Short-term loudness in LUFS. Zo zie je of je drops echt harder zijn dan je opbouw en of je intro en outro niet te zacht zijn om te mixen.</p>
         <canvas id="c-loud" class="chart" role="img" aria-label="Loudness over de tijd"></canvas>
       </section>
 
-      <section class="chart-card">
+      <section class="card">
         <h3>Laag, midden en hoog over de tijd</h3>
         <p>De energie van drie frequentiegebieden naast elkaar. Valt de blauwe lijn weg in je breakdown, dan komt je kick en bas er bij de drop echt weer in. Zo check je ook je arrangement.</p>
         <canvas id="c-bands" class="chart" role="img" aria-label="Energie per frequentiegebied over de tijd"></canvas>
       </section>
 
-      <section class="chart-card">
+      <section class="card">
         <h3>Gemiddeld spectrum</h3>
         <p>De gemiddelde klankkleur van de luide delen, op een logaritmische as zoals je oor het hoort. De stippellijnen zijn de zes banden uit de frequentiebalans. Een rustig aflopende lijn van laag naar hoog is meestal een goed teken.</p>
         <canvas id="c-spectrum" class="chart" role="img" aria-label="Gemiddeld frequentiespectrum"></canvas>
       </section>
 
       {% if key %}
-      <section class="chart-card">
+      <section class="card">
         <h3>Toonhoogtes</h3>
         <p>Welke noten het meest in je track voorkomen (zonder de bas). De blauwe staaf is de waarschijnlijkste grondtoon: <b>{{ key.name }}</b>, Camelot {{ key.camelot }}. Dit is een schatting; bij dancemuziek met weinig akkoorden is dat lastig, dus zie het als hint, niet als feit. DJ's mixen graag tracks met dezelfde of een naastgelegen Camelot-code.</p>
         <canvas id="c-chroma" class="chart short" role="img" aria-label="Verdeling van noten"></canvas>
       </section>
       {% endif %}
 
-      <section class="chart-card">
+      <section class="card">
         <h3>Stereobeeld</h3>
         <p>Elk puntje is een moment uit je track. Alles op de verticale lijn is mono (in het midden), alles daarnaast is stereo. Een smalle, rechtopstaande wolk betekent een stevige, mono-vriendelijke mix. Een brede, ronde wolk betekent veel stereobreedte.</p>
         {% if charts.scope %}
@@ -155,56 +148,8 @@
         {% endif %}
       </section>
     </div>
-  </main>
-  <footer>Mixhulp · een hulpmiddel voor beginnende producers</footer>
-</div>
-
-<script src="{{ url_for('static', filename='wave.js') }}"></script>
-<script src="{{ url_for('static', filename='charts.js') }}"></script>
-<script>
-  var peaks = {{ peaks|tojson }};
-  var waveRms = {{ wave_rms|tojson }};
-  var curve = {{ curve|tojson }};
-  var charts = {{ charts|tojson }};
-  var canvas = document.getElementById('wave');
-  var curveCanvas = document.getElementById('curve');
-
-  function render() {
-    drawWave(canvas, peaks, cssColor('--accent'), { inner: waveRms });
-    drawWave(curveCanvas, curve, cssColor('--accent'), { inner: curve.map(function (v) { return v * 0.55; }) });
-    drawCharts(charts);
-  }
-
-  // Tabs: laat één paneel zien en teken daarna opnieuw (verborgen canvassen hebben geen breedte)
-  // Mix of master: toon alleen het oordeel van de gekozen variant
-  var segBtns = document.querySelectorAll('.seg-btn');
-  function showKind(kind) {
-    segBtns.forEach(function (b) {
-      var on = b.dataset.kind === kind;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on);
-    });
-    document.querySelectorAll('[data-kind].verdict, ul.tips[data-kind]').forEach(function (el) {
-      el.hidden = el.dataset.kind !== kind;
-    });
-  }
-  segBtns.forEach(function (b) { b.addEventListener('click', function () { showKind(b.dataset.kind); }); });
-  showKind({{ detected|tojson }});
-
-  var tabs = document.querySelectorAll('.tab');
-  function showTab(name) {
-    tabs.forEach(function (t) {
-      var on = t.dataset.tab === name;
-      t.classList.toggle('active', on);
-      t.setAttribute('aria-selected', on);
-      document.getElementById('tab-' + t.dataset.tab).hidden = !on;
-    });
-    render();
-    if (history.replaceState) history.replaceState(null, '', name === 'charts' ? '#grafieken' : location.pathname);
-  }
-  tabs.forEach(function (t) { t.addEventListener('click', function () { showTab(t.dataset.tab); }); });
-  window.addEventListener('resize', render);
-  showTab(location.hash === '#grafieken' ? 'charts' : 'feedback');
-</script>
-</body>
-</html>
+{% endblock %}
+{% block scripts %}
+<script type="application/json" id="page-data">{{ {'peaks': peaks, 'waveRms': wave_rms, 'curve': curve, 'detected': detected, 'charts': charts}|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='js/pages/results.js') }}"></script>
+{% endblock %}

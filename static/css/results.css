@@ -1,0 +1,77 @@
+/* Resultatenpagina, tab Feedback: eindoordeel, kaartjes, bevindingen en frequentiebalans. */
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 0 28px; }
+.tab {
+  font: inherit; font-weight: 700; color: var(--muted); background: none; border: 0;
+  padding: 12px 18px; margin-bottom: -1px; border-bottom: 3px solid transparent; cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+.panel[hidden] { display: none; }
+
+/* Mix of master */
+.kindbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 18px; }
+.kindbar-label { font-size: .8125rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg-btn { font: inherit; font-size: .9375rem; font-weight: 700; color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 5px 16px; cursor: pointer; }
+.seg-btn.active { background: var(--accent); color: #fff; }
+.seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kindbar-why { flex-basis: 100%; color: var(--muted); font-size: .875rem; }
+.verdict[hidden], .tips[hidden] { display: none; }
+
+/* Eindoordeel */
+.verdict { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; padding: 24px 28px; margin: 0 0 24px; border: 1px solid var(--line); border-left: 6px solid var(--ok); border-radius: var(--radius); }
+.verdict.warn { border-left-color: var(--warn); }
+.verdict.crit { border-left-color: var(--crit); }
+.verdict-label { color: var(--muted); font-size: .8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.verdict h2 { font-size: 1.75rem; letter-spacing: -0.02em; margin: 2px 0 6px; }
+.verdict p { margin: 0; color: var(--muted); max-width: 52ch; }
+.verdict-counts { display: flex; gap: 20px; align-items: flex-start; }
+.count { display: grid; text-align: center; font-size: .8125rem; color: var(--muted); }
+.count b { font-size: 1.75rem; line-height: 1.1; color: var(--ink); }
+.count.crit b { color: var(--crit); }
+.count.warn b { color: var(--warn); }
+.count.good b { color: var(--ok); }
+
+/* Kernmetingen */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 32px; }
+.metric { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+.metric-label { color: var(--muted); font-size: .8125rem; font-weight: 500; }
+.metric-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+.metric-value small { font-size: .8125rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.metric-hint { color: var(--muted); font-size: .75rem; }
+
+/* Golfvorm */
+.wavebox { border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 6px; }
+.wavebox.small canvas { height: 90px; }
+.caption { color: var(--muted); font-size: .8125rem; margin: 0 0 24px; }
+
+/* Bevindingen */
+.tips { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.tips li { display: grid; grid-template-columns: 10px 1fr; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 9px; background: var(--ok); }
+.dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); }
+.dot.info { background: var(--accent); }
+.tips h3 { font-size: 1rem; margin: 0 0 2px; font-weight: 700; }
+.tips p { margin: 0; color: var(--muted); max-width: 60ch; }
+.area { display: inline-block; color: var(--muted); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.tips .fix { margin-top: 8px; color: var(--ink); font-size: .9375rem; }
+.tips .fix b { font-weight: 700; }
+
+/* Frequentiebalans met referentiebereik */
+.bars { display: grid; gap: 14px; }
+.bar-row { display: grid; grid-template-columns: 170px 1fr 64px 80px; gap: 16px; align-items: center; font-size: .9375rem; }
+.bar-track { position: relative; height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar-range { position: absolute; z-index: 2; top: 0; bottom: 0; background: rgba(47, 91, 255, .22); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.bar-fill { position: relative; height: 100%; background: var(--accent); border-radius: 999px; }
+.bar-fill.low, .bar-fill.high { background: var(--warn); }
+.bar-val { text-align: right; color: var(--muted); }
+.bar-status { font-size: .8125rem; font-weight: 500; color: var(--ok); text-align: right; }
+.bar-status.low, .bar-status.high { color: var(--warn); }
+@media (max-width: 520px) {
+  .bar-row { grid-template-columns: 1fr auto auto; gap: 8px 12px; }
+  .bar-row .bar-track { grid-column: 1 / -1; grid-row: 2; }
+}

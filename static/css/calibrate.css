@@ -1,0 +1,29 @@
+/* Pagina's voor eigen referenties: status, upload, tabellen. */
+
+/* Status per genre */
+.status-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.status-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; }
+.badge { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: var(--line); color: var(--muted); font-size: .8125rem; font-weight: 700; }
+.badge.custom { background: var(--accent-soft); color: var(--accent); }
+.status-detail { margin-left: 8px; color: var(--muted); font-size: .875rem; }
+
+/* Upload */
+.calib-drop { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 32px 20px; margin: 0 0 16px; border: 1.5px dashed var(--line); border-radius: var(--radius); cursor: pointer; transition: border-color .2s, background-color .2s; }
+.calib-drop:hover, .calib-drop:focus-within { border-color: var(--accent); background: var(--accent-soft); }
+.calib-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.calib-drop strong { font-size: 1.0625rem; }
+.calib-drop span { color: var(--muted); font-size: .875rem; }
+.tips-list { margin: 0 0 24px; padding-left: 20px; color: var(--muted); font-size: .9375rem; }
+
+/* Voorstel controleren */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 24px 0 0; }
+.table-scroll { overflow-x: auto; margin: 0 0 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+.ref-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.ref-table th, .ref-table td { padding: 10px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.ref-table th:first-child, .ref-table td:first-child { text-align: left; }
+.ref-table th { color: var(--muted); font-weight: 700; font-size: .8125rem; }
+.ref-table tr:last-child td { border-bottom: 0; }
+.ref-table .track-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.ref-table .muted { color: var(--muted); }
+.ref-table input { width: 56px; font: inherit; font-size: .875rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; text-align: right; background: var(--bg); color: var(--ink); }
+.ref-table input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

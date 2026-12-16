@@ -1,33 +1,6 @@
 // Tekent een golfvorm op een <canvas>: een gevulde, gespiegelde vorm op de pixelresolutie van het scherm.
 // Twee lagen, zoals in een DAW: de pieken (lichte laag) en de RMS, de "body" van het geluid (volle laag).
 
-function cssColor(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-// Pseudo-willekeurig maar altijd hetzelfde, zodat de rustpagina niet bij elke refresh anders is
-function hash(i) {
-  var x = Math.sin(i * 12.9898 + 4.1414) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-// Een nepgolfvorm voor de voorpagina met een arrangement: intro, opbouw, drop, breakdown, drop, outro
-function idleWave(n) {
-  var shape = [[0, .22], [.1, .28], [.2, .5], [.28, .95], [.48, .95], [.5, .3], [.66, .28], [.7, .95], [.9, .95], [1, .18]];
-  var peaks = [], rms = [];
-  for (var i = 0; i < n; i++) {
-    var t = i / (n - 1), k = 1;
-    while (k < shape.length - 1 && shape[k][0] < t) k++;
-    var a = shape[k - 1], b = shape[k], u = (t - a[0]) / (b[0] - a[0]);
-    var env = a[1] + (b[1] - a[1]) * (u * u * (3 - 2 * u));
-    var beat = 0.8 + 0.2 * Math.abs(Math.sin(i * 0.95));
-    var p = Math.min(1, env * (0.8 + 0.2 * hash(i)) * beat * 1.04);
-    peaks.push(Math.max(0.03, p));
-    rms.push(Math.max(0.02, p * (0.5 + 0.14 * hash(i + 777))));
-  }
-  return { peaks: peaks, rms: rms };
-}
-
 // Waarde op kolom i van `cols`. Veel data: neem het maximum (of gemiddelde) van het stukje.
 // Weinig data (bijv. 100 punten op een breed canvas): vloeiend interpoleren (Catmull-Rom).
 function sampleAt(data, i, cols, mode) {
@@ -44,7 +17,7 @@ function sampleAt(data, i, cols, mode) {
   return Math.max(0, v);
 }
 
-function drawWave(canvas, data, color, opts) {
+export function drawWave(canvas, data, color, opts) {
   opts = opts || {};
   var dpr = window.devicePixelRatio || 1;
   var w = canvas.clientWidth, h = canvas.clientHeight;

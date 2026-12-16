@@ -10,4 +10,4 @@ Roos
 -   evt 164 charts van tevoren in variabele zetten (voor return)
 -   evt comment line 1 weg, voegt niet veel toe
 -   JS en CSS files in aparte folders
--   evt JavaScript block in index.html en results.html in aparte JS file
+-   evt JavaScript block in index.html en results.html in aparte JS file
