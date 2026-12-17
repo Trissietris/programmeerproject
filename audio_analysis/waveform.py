@@ -5,7 +5,8 @@ from .settings import WAVE_POINTS
 
 
 def waveform(y, n):
-    """Per stukje de hoogste piek (over beide kanalen) en de RMS ("body" van het geluid), beide 0 tot 1.
+    """
+    Per stukje de hoogste piek (over beide kanalen) en de RMS ("body" van het geluid), beide 0 tot 1.
 
     y heeft vorm (kanalen, samples), n is het aantal samples. Geeft (peaks, wave_rms) als lijsten.
     """

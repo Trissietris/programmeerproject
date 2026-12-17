@@ -1,4 +1,5 @@
-"""De genres van de site, hun standaardreferenties en de namen van de frequentiebanden.
+"""
+De genres van de site, hun standaardreferenties en de namen van de frequentiebanden.
 
 Alleen data, geen logica. Een nieuw genre toevoegen? Zet het in GENRE_INFO en in DEFAULT_REFERENCES.
 """

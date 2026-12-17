@@ -1,4 +1,5 @@
-"""Eigen referenties van een bezoeker: opslaan in een cookie, teruglezen en een voorstel maken.
+"""
+Eigen referenties van een bezoeker: opslaan in een cookie, teruglezen en een voorstel maken.
 
 DEFAULT_REFERENCES (in audio_genres) geldt voor iedereen. Een bezoeker kan via /calibrate zijn eigen referenties
 instellen; die staan alleen in een cookie in zijn eigen browser, nooit op de server. Dit bestand bevat alleen

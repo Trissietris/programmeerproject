@@ -1,4 +1,5 @@
-"""Van metingen naar advies: tips, eindoordeel en kaartjes voor de resultatenpagina.
+"""
+Van metingen naar advies: tips, eindoordeel en kaartjes voor de resultatenpagina.
 
 Het enige dat de rest van de site nodig heeft is build_report().
 """

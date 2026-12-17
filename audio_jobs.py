@@ -1,4 +1,5 @@
-"""Draaiende analyses beheren: niet te veel tegelijk, en de server opwarmen.
+"""
+Draaiende analyses beheren: niet te veel tegelijk, en de server opwarmen.
 
 Een analyse kost rekentijd en geheugen. Meer dan een paar tegelijk laat de server vastlopen, dus de rest
 wacht even en krijgt anders een vriendelijke melding.

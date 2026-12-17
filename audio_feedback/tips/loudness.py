@@ -1,4 +1,5 @@
-"""Loudness, dynamiek en loudness-verloop.
+"""
+Loudness, dynamiek en loudness-verloop.
 
 Met eigen referenties (zie EXTRAS in audio_references.py) vergelijken loudness en dynamiek een master met je
 referentietracks, en het loudness-verloop altijd. Extreme waarden blijven vaste waarschuwingen.

@@ -1,8 +1,4 @@
-"""Alle bevindingen over een track: elke controle zit in een eigen bestand.
-
-Een nieuwe controle toevoegen? Schrijf een functie check_xxx(ctx) die een lijst tips teruggeeft
-en zet hem in CHECKS. De volgorde bepaalt hoe tips van gelijk belang onder elkaar staan.
-"""
+"""Alle bevindingen over een track, elke controle zit in een eigen bestand."""
 from audio_genres import GENRE_NAMES
 from audio_references import get_reference
 

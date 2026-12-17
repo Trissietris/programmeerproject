@@ -1,4 +1,4 @@
-"""Alle instellingen van de analyse op een plek: drempels, samplerates en vaste tabellen."""
+"""Alle instellingen van de analyse: drempels, samplerates en vaste tabellen."""
 import numpy as np
 
 CLIP_LEVEL = 0.999     # vanaf hier tellen we een sample als geclipt
@@ -19,7 +19,7 @@ SCOPE_POINTS = 1500    # punten in de vectorscoop
 SILENCE_DB = -60       # onder dit niveau (RMS) noemen we het stilte
 
 NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-# Krumhansl-Schmuckler toonsoortprofielen
+# toonsoortprofielen
 MAJOR_PROFILE = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
 MINOR_PROFILE = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
 # Camelot-wiel (voor DJ's), per toonaard vanaf C

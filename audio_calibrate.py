@@ -1,4 +1,5 @@
-"""Referenties afstellen op tracks die jij goed vindt klinken: analyseren, een voorstel maken, waarden controleren.
+"""
+Referenties afstellen op tracks die jij goed vindt klinken: analyseren, een voorstel maken, waarden controleren.
 
 Wordt gebruikt door de website (pagina /calibrate) en als los script om de standaardwaarden voor alle
 bezoekers af te stellen:

@@ -1,4 +1,4 @@
-"""Kleine rekenhulpjes."""
+"""Decibel berekenen"""
 import numpy as np
 
 

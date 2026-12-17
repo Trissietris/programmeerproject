@@ -1,4 +1,5 @@
-"""De metingen: alles wat je uit een audiobestand kunt halen. Geen advies, geen Flask, alleen getallen.
+"""
+De metingen: alles wat je uit een audiobestand kunt halen.
 
 Gebruik: from audio_analysis import analyse
 """

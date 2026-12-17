@@ -1,4 +1,4 @@
-"""De dirigent: laadt een bestand en roept de metingen uit de andere bestanden in de juiste volgorde aan."""
+"""Laadt bestand en roept de metingen uit de andere bestanden in de juiste volgorde aan."""
 import librosa
 import numpy as np
 import pyloudnorm as pyln
