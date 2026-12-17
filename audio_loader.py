@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 from contextlib import contextmanager
 
-MAX_FILE_BYTES = 50 * 1024 * 1024  # per bestand
+MAX_FILE_BYTES = 70 * 1024 * 1024  # per bestand
 ALLOWED = {".wav", ".mp3", ".flac", ".ogg", ".m4a"}
 NEEDS_CONVERT = {".m4a"}  # soundfile kan deze niet lezen, ffmpeg zet ze om naar wav
 

@@ -22,7 +22,7 @@ export function setupDropzone(genres) {
     const open = genreChosen();
     upload.classList.toggle('locked', !open);
     input.disabled = !open;
-    hint.textContent = open ? 'WAV, MP3, FLAC of OGG · max. 50 MB' : 'Kies eerst een genre hierboven';
+    hint.textContent = open ? 'WAV, MP3, FLAC of OGG · max. 70 MB' : 'Kies eerst een genre hierboven';
   }
 
   function send() {
