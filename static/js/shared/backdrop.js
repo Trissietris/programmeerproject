@@ -19,7 +19,7 @@ const SHAPES = {
 const WAVES = [
   { shape: 'sine', y: 0.72, amp: 9, len: 110, speed: 4, color: '--navy', alpha: 0.13 },
   { shape: 'square', y: 0.83, amp: 4, len: 50, speed: -3, color: '--accent', alpha: 0.18 },
-  { shape: 'saw', y: 0.92, amp: 3, len: 30, speed: 2, color: '--shade', alpha: 0.22 },
+  { shape: 'saw', y: 0.92, amp: 3, len: 30, speed: 2, color: '--chart-dim', alpha: 0.22 },
 ];
 
 function draw(t) {
@@ -52,6 +52,7 @@ if (canvas) {
   if (still) {
     draw(0);
     window.addEventListener('resize', () => draw(0));
+    document.addEventListener('themechange', () => draw(0));   // nachtmodus aan/uit: nieuwe kleuren
   } else {
     requestAnimationFrame(loop);
   }

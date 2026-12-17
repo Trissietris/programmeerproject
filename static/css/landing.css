@@ -1,7 +1,7 @@
 /* Voorpagina: het blok voor eigen referenties, een gele infoballon. */
 
-.optional-ref { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; margin: 12px 0 0; padding: 8px 10px; background: var(--tooltip); border: 1px solid var(--ink); }
-.optional-ref.active { background: #e8eef9; border-color: var(--navy); }
+.optional-ref { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; margin: 12px 0 0; padding: 8px 10px; background: var(--tooltip); border: 1px solid var(--tip-line); }
+.optional-ref.active { background: var(--soft-select); border-color: var(--navy); }
 .optional-ref-text { flex: 1 1 300px; }
 .optional-ref-text span:last-child { display: block; color: var(--ink); font-size: 11px; max-width: 70ch; }
 .optional-tag { color: var(--muted); }

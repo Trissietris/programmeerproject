@@ -9,7 +9,7 @@ export function drawChroma(canvas, d) {
   c.ctx.textAlign = 'center'; c.ctx.textBaseline = 'top';
   for (var i = 0; i < n; i++) {
     var h = Math.max(2, vals[i] * ph), x = 10 + i * bw + bw * 0.15, y = 8 + ph - h;
-    c.ctx.fillStyle = i === d.key.tonic ? cssColor('--accent') : cssColor('--shade');
+    c.ctx.fillStyle = i === d.key.tonic ? cssColor('--accent') : cssColor('--chart-dim');
     c.ctx.beginPath();
     c.ctx.rect(x, y, bw * 0.7, h);
     c.ctx.fill();

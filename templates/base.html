@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block title %}Mixhulp{% endblock %}</title>
+<script>
+  // Nachtmodus al vóór het tekenen zetten, anders flitst de pagina eerst licht (zie static/js/shared/theme.js)
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('mixhulp-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -19,6 +28,9 @@
       <span class="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>MIXHULP
     </a>
     <span class="tagline">∿ feedback op je mix</span>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Nachtmodus aanzetten">
+      <span class="led" aria-hidden="true"></span><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Nachtmodus</span>
+    </button>
   </header>
   <main class="window-body">
 {% block content %}{% endblock %}
@@ -29,6 +41,7 @@
     <span class="status-pane ascii" aria-hidden="true">.·:|:·.·:||:·.</span>
   </footer>
 </div>
+<script type="module" src="{{ url_for('static', filename='js/shared/theme.js') }}"></script>
 <script type="module" src="{{ url_for('static', filename='js/shared/backdrop.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>

@@ -24,7 +24,7 @@
 /* Mix of master: twee knoppen, de gekozen staat ingedrukt */
 .kindbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .seg { display: inline-flex; gap: 0; }
-.seg-btn { min-width: 64px; padding: 3px 10px; border: 0; background: var(--face); box-shadow: var(--raised); font: inherit; cursor: pointer; }
+.seg-btn { min-width: 64px; padding: 3px 10px; border: 0; background: var(--face); box-shadow: var(--raised); color: var(--ink); font: inherit; cursor: pointer; }
 .seg-btn.active { box-shadow: var(--pressed); background: repeating-conic-gradient(var(--face) 0 25%, var(--hilite) 0 50%) 0 0 / 2px 2px; font-weight: bold; }
 .seg-btn:focus-visible { outline: 1px dotted var(--ink); outline-offset: -4px; }
 .kindbar-why { margin: 6px 0 10px; color: var(--muted); font-size: 11px; }
@@ -35,14 +35,14 @@
 .verdict p { margin: 0; }
 .verdict-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 .count { display: grid; text-align: center; color: var(--muted); font-size: 11px; }
-.count b { padding: 2px 0 0; background: var(--lcd); box-shadow: var(--sunken); color: var(--lcd-ink); font-family: var(--lcd-font); font-size: 24px; font-weight: normal; line-height: 1.2; }
-.count.crit b { color: #8e1b12; }
-.count.warn b { color: #6b4300; }
+.count b { padding: 2px 0 0; background: var(--lcd); box-shadow: var(--sunken); color: var(--lcd-ink); font-family: var(--lcd-font); font-size: 24px; font-weight: normal; line-height: 1.2; text-shadow: var(--lcd-glow); }
+.count.crit b { color: var(--lcd-crit); }
+.count.warn b { color: var(--lcd-warn); }
 
 /* Golfvorm op een LCD-scherm */
 .lcd-screen { display: block; padding: 6px; background: var(--lcd); box-shadow: var(--sunken); }
 .overview-wave canvas { height: 128px; }
-.overview-wave canvas.curve { height: 50px; margin-top: 6px; border-top: 1px dashed rgba(38, 50, 28, .35); padding-top: 4px; }
+.overview-wave canvas.curve { height: 50px; margin-top: 6px; border-top: 1px dashed color-mix(in srgb, var(--lcd-ink) 35%, transparent); padding-top: 4px; }
 .caption { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
 
 /* Werkpunten: berichtjes in twee kolommen */
@@ -52,7 +52,7 @@
 .tip h3 { font-size: 12px; font-weight: bold; margin: 0 0 4px; }
 .tip p { margin: 0; }
 .tip-body > p:not(.fix) { flex: 1; }
-.tip .fix { margin-top: 8px; padding: 5px 8px; background: var(--tooltip); border: 1px solid var(--ink); }
+.tip .fix { margin-top: 8px; padding: 5px 8px; background: var(--tooltip); border: 1px solid var(--tip-line); }
 .area { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
 
 /* Onderste rij: "gaat goed" en frequentiebalans naast elkaar */
@@ -70,7 +70,7 @@
 .bar-track { position: relative; height: 16px; padding: 3px; background: var(--panel); box-shadow: var(--sunken); }
 .bar-range {
   position: absolute; z-index: 2; top: 2px; bottom: 2px; border-left: 1px solid var(--ink); border-right: 1px solid var(--ink);
-  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, .35) 0 1px, transparent 1px 4px);   /* gearceerd */
+  background: repeating-linear-gradient(45deg, var(--hatch) 0 1px, transparent 1px 4px);   /* gearceerd */
 }
 .bar-fill { height: 100%; background: repeating-linear-gradient(90deg, var(--accent) 0 7px, transparent 7px 9px); }
 .bar-fill.low, .bar-fill.high { background: repeating-linear-gradient(90deg, var(--warn) 0 7px, transparent 7px 9px); }

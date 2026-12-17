@@ -13,6 +13,7 @@ export function setupDropzone(genres) {
   const idle = idleWave(600);
   const render = () => drawWave(canvas, idle.peaks, cssColor('--wave'), { inner: idle.rms, pixel: 2 });
   window.addEventListener('resize', render);
+  document.addEventListener('themechange', render);   // nachtmodus aan/uit: golfvorm in de nieuwe kleur
   render();
 
   const genreChosen = () => genres.some((g) => g.checked);

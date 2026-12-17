@@ -9,15 +9,15 @@
 /* Keuzelijst */
 .genre-grid { display: grid; gap: 0; margin-top: 4px; }
 .genre { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 8px; padding: 6px 8px; cursor: pointer; border: 1px dotted transparent; }
-.genre + .genre { border-top: 1px solid #efeee8; }
+.genre + .genre { border-top: 1px solid var(--line-soft); }
 .genre input { margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
 .genre-card { display: block; }
 .genre-card strong { font-weight: bold; }
 .genre-card > span { display: block; color: var(--muted); font-size: 11px; }
-.genre:hover { background: #e8eef9; }
+.genre:hover { background: var(--soft-select); }
 .genre:has(input:checked) { background: var(--accent); color: #fff; }
 .genre:has(input:checked) .genre-card > span { color: #dbe6fa; }
 .genre:has(input:focus-visible) { border-color: var(--ink); }
 
 /* Label "eigen referentie" */
-.own-ref { font-style: normal; font-weight: normal; font-size: 10px; margin-left: 4px; padding: 0 4px; background: var(--tooltip); color: var(--ink); border: 1px solid var(--ink); }
+.own-ref { font-style: normal; font-weight: normal; font-size: 10px; margin-left: 4px; padding: 0 4px; background: var(--tooltip); color: var(--ink); border: 1px solid var(--tip-line); }

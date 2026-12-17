@@ -18,4 +18,5 @@ function render() {
 
 setupKindToggle(data.detected);
 setupTabs(render);
+document.addEventListener('themechange', render);      // nachtmodus aan/uit: grafieken in de nieuwe kleuren
 if (document.fonts) document.fonts.ready.then(render);   // opnieuw tekenen zodra de lettertypes er zijn
