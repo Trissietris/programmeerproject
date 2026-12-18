@@ -8,8 +8,7 @@ bezoekers af te stellen:
     python audio_calibrate.py map_met_referentietracks speed_garage
 
 Het script analyseert alle audiobestanden in de map, toont de frequentiebalans per track en print een blok
-dat je in audio_genres.py kunt zetten bij DEFAULT_REFERENCES. Gebruik minstens 5 tracks per genre, het liefst
-commercieel uitgebrachte tracks (die zijn gemasterd, de balans klopt dus voor een eindproduct).
+dat je in audio_genres.py kunt zetten bij DEFAULT_REFERENCES.
 """
 import logging
 import os

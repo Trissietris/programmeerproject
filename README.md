@@ -10,9 +10,10 @@ Om mixhulp te gebruiken hoef je alleen een audio bestand up te loaden op de webs
 Als je reference tracks wilt gebruiken hoef je ook alleen audio bestanden up te loaden.
 
 Deze website is mogelijk door Librosa (https://librosa.org), een python library die audio verwerkt en data daarvan maakt.
+Pyloudnorm hielp ook bij het verwerken van audio data. (https://github.com/csteinmetz1/pyloudnorm)
 De tips, CSS en JS is gemaakt door Anthropic. (2025). Claude 5.5 Sonnet.
-Flask is gebruikt de website (https://flask.palletsprojects.com).
-ffmpeg is gebruikt om de audio in te laden (https://www.ffmpeg.org).
+Flask is gebruikt voor de website (https://flask.palletsprojects.com), een python library die website frameworks inlaad.
+ffmpeg is gebruikt om de audio in te laden (https://www.ffmpeg.org), een python library die audio kan verwerken.
 ```
 # USAGE
 ## --- VOORPAGINA ---

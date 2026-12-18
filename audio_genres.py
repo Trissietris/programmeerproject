@@ -1,8 +1,4 @@
-"""
-De genres van de site, hun standaardreferenties en de namen van de frequentiebanden.
-
-Alleen data, geen logica. Een nieuw genre toevoegen? Zet het in GENRE_INFO en in DEFAULT_REFERENCES.
-"""
+"""De genres van de site, hun standaardreferenties en de namen van de frequentiebanden."""
 
 # Genres die op de voorpagina getoond worden. Nieuw genre? Voeg het hier toe en in DEFAULT_REFERENCES.
 GENRE_INFO = [
