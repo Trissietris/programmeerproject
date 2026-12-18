@@ -14,6 +14,9 @@ Pyloudnorm hielp ook bij het verwerken van audio data. (https://github.com/cstei
 De tips, CSS en JS is gemaakt door Anthropic. (2025). Claude 5.5 Sonnet.
 Flask is gebruikt voor de website (https://flask.palletsprojects.com), een python library die website frameworks inlaad.
 ffmpeg is gebruikt om de audio in te laden (https://www.ffmpeg.org), een python library die audio kan verwerken.
+
+https://youtu.be/qd1UcDzg-Bg
+Link voor video ^^^
 ```
 # USAGE
 ## --- VOORPAGINA ---
